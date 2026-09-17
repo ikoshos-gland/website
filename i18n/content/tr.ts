@@ -242,6 +242,7 @@ export const tr: ContentShape = {
     intro: 'Altı bölüm, altı sütun: zihnin neden bağlantıları olduğundan, onları gizleyen iki duvara, ikisini birden aşan tarife. Bir sütunun üstüne gelin, bölümü açılsın.',
     readCta: 'Bölümü oku',
     hubLink: 'Tez',
+    viewerLink: '3B sonuç görüntüleyici',
     comingSoon: 'Yakında',
     sections: [
       { label: 'GİRİŞ', blurb: 'Yapısal, işlevsel ve etkin bağlantısallıktan ExM tabanlı konnektomik haritalamaya giriş.' },

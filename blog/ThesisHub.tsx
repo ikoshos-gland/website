@@ -50,6 +50,7 @@ export default function ThesisHub() {
       <div className="blg-topbar">
         <Link to="/">← Mertoshi</Link>
         <span className="blg-topbar-right">
+          <Link to="/thesis/viewer">{t.viewerLink}</Link>
           <Link to="/blog">{c.blog.logbook}</Link>
           <LanguageSwitcher />
         </span>

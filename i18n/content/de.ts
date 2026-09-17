@@ -242,6 +242,7 @@ export const de: ContentShape = {
     intro: 'Sechs Abschnitte, sechs Säulen: davon, warum ein Geist seine Verbindungen ist, über die zwei Wände, die sie verbergen, bis zum Rezept, das beide überwindet. Fahren Sie über eine Säule, um ihr Joch zu öffnen.',
     readCta: 'Kapitel lesen',
     hubLink: 'Die Arbeit',
+    viewerLink: '3D-Ergebnisansicht',
     comingSoon: 'Demnächst',
     sections: [
       { label: 'EINLEITUNG', blurb: 'Eine Einführung in die ExM-basierte konnektomische Kartierung: strukturelle, funktionelle und effektive Konnektivität.' },

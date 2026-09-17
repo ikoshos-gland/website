@@ -245,6 +245,7 @@ export const en = {
     intro: 'Six sections, six columns: from why a mind is its connections, through the two walls that hide them, to the recipe that climbs both. Hover a column to open its bay.',
     readCta: 'Read chapter',
     hubLink: 'The thesis',
+    viewerLink: '3D result viewer',
     comingSoon: 'Coming soon',
     // Six sections, one per column. `label` is inscribed on the architrave, so
     // it must stay short and is authored already-uppercased (text-transform

@@ -6,6 +6,7 @@ export default {
         "./*.{js,ts,jsx,tsx}",
         "./components/**/*.{js,ts,jsx,tsx}",
         "./cv/**/*.{js,ts,jsx,tsx}",
+        "./viewer/**/*.{js,ts,jsx,tsx}",
     ],
     theme: {
         extend: {},
