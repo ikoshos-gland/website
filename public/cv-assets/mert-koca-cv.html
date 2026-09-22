@@ -339,7 +339,13 @@
     background:url("mouse-brain-bullet.svg") center / contain no-repeat;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
   }
-  .pub .authors{font-weight:600;}
+  .pub .authors{font-weight:400;}
+  .pub .authors b{font-weight:700;color:var(--ink);}
+  .pub .ptitle .tr{font-style:normal;}
+  .pub-sub{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:700;margin:2px 0 5px;}
+  .pub + .pub-sub{margin-top:9px;}
+  ul.points a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule-strong);}
+  ul.points a:hover{color:var(--accent);border-bottom-color:var(--accent);}
   .pub .ptitle{font-family:var(--serif);font-style:italic;}
   .pub .venue{color:var(--muted);}
   .pub .doi{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;}
@@ -383,7 +389,7 @@
   .fact .v .native{color:var(--accent);font-weight:600;}
 
   /* ================= print ================= */
-  @page{size:A4;margin:14mm;}
+  @page{size:A4;margin:12mm 13mm;}
 
   @media print{
     body{background:#fff;font-size:9.7pt;}
@@ -431,7 +437,7 @@
     <header class="masthead">
       <div>
         <h1 class="name">Mert Koca</h1>
-        <p class="tagline">Mapping neural circuits at nanometer scale, from bench to supercomputer.</p>
+        <p class="tagline">Imaging and reconstructing neural circuits with expansion microscopy and deep learning.</p>
       </div>
       <div class="contact">
         <div class="row">
@@ -455,7 +461,7 @@
 
     <!-- ============ SUMMARY ============ -->
     <p class="summary">
-      Highly self-driven and intellectually curious individual with a strong foundation in machine learning and neuroscience, working at the intersection of expansion-microscopy connectomics and deep-learning segmentation. Skilled at synthesizing complex concepts across disciplines into practical, innovative solutions while managing long-term projects with a balance of creativity and structured execution.
+      Highly self-driven and intellectually curious individual with a strong foundation in machine learning and nanoscale neuroscience, working at the intersection of expansion-microscopy connectomics and deep-learning segmentation. Skilled at synthesizing complex concepts across disciplines into practical, innovative solutions while managing long-term projects with a balance of creativity and structured execution. My aim is to democratize connectomics by making nanoscale circuit mapping possible on standard light microscopes, and to use it to study how circuit changes alter cognition and consciousness in neurodegenerative disease.
     </p>
 
     <!-- ============ EXPERIENCE ============ -->
@@ -473,9 +479,10 @@
           <span class="org">KUTTAM, Koç University Research Center for Translational Medicine</span>
           <span class="tag">Flagship research</span>
           <ul class="points">
-            <li>Studied various <b>Expansion Microscopy (ExM)</b> protocols in the lab (ProExM, Magnify, and single-shot 20&times; ExM) to surpass the optical diffraction limit, enabling nanometer-scale imaging of neural tissue on confocal microscopes.</li>
-            <li>Adapted and ran deep-learning <b>volume-segmentation pipelines</b> (Flood-Filling Networks, U-Net variants) for neural and vascular structures, working toward computer-based 3D brain mapping.</li>
-            <li>Learned and operated <b>high-performance computing</b> on TRUBA (Turkey's national HPC center): SLURM batch scheduling, multi-GPU (JAX) training, and Apptainer/Singularity containers.</li>
+            <li>Applied <b>Expansion Microscopy (ExM)</b> protocols (ProExM, Magnify, single-shot 20&times; ExM) to overcome the optical diffraction limit, enabling nanoscale imaging of neural tissue on standard confocal microscopes.</li>
+            <li>Combined <b>immunofluorescence</b> (KIF13A, &beta;-tubulin) with <b>NHS-ester pan-protein staining</b> in expanded mouse brain tissue to visualize neurovascular interactions, toward nanoscale studies of neurodegenerative disease.</li>
+            <li>Adapted and ran deep-learning <b>volume-segmentation pipelines</b> (Flood-Filling Networks, Local Shape Descriptors, U-Net variants) for neural and vascular structures, working toward computer-based 3D brain mapping.</li>
+            <li>Trained these models on multiple GPUs on <b>TRUBA</b>, Turkey's national supercomputer; released the FFN pipeline as open source (<a href="https://github.com/ikoshos-gland/liconn-ffn-truba">liconn-ffn-truba</a>).</li>
           </ul>
         </div>
       </article>
@@ -490,8 +497,9 @@
           <p class="role">Embedded Machine Learning Scholar</p>
           <span class="org">TUSEB <span class="sub">· Health Institutes of Turkey</span></span>
           <ul class="points">
-            <li>Engineered a real-time <b>embedded machine learning</b> pipeline for EMG-based gesture recognition, from DSP filter design to on-device feature extraction and inference.</li>
-            <li>Trained models in Python and deployed them as <b>Int8-quantized TensorFlow Lite Micro</b> models running on an ESP32-S3 microcontroller for real-time inference.</li>
+            <li>Engineered a real-time <b>embedded machine learning</b> pipeline for EMG-based gesture recognition to drive an ESP32-S3 bionic prosthetic hand, from DSP filter design to on-device feature extraction and inference.</li>
+            <li>Built a compact temporal convolutional network (83k parameters) that decodes <b>7 hand states</b> from forearm EMG: <b>92% accuracy</b> (88% balanced) on held-out repetitions of Ninapro DB5 (10 subjects, subject-specific models), with a median decision delay of about 250 ms.</li>
+            <li>Wrote C/C++ firmware for the ESP32-S3, verified against the Python pipeline; custom 6-sensor MyoWare hardware in progress.</li>
             <li>Produced data-analysis visualizations and animations in Python (Manim).</li>
           </ul>
         </div>
@@ -501,11 +509,12 @@
             <article class="entry">
         <div class="gutter">
           <div class="dates">2024 - 2025</div>
-          <span class="place">Quarter-finalist</span>
+          <span class="place">Istanbul, Turkey</span>
         </div>
         <div class="body">
           <p class="role">Member</p>
           <span class="org">Easyegitim <span class="sub">· ITU SEED Accelerator Program</span></span>
+          <span class="tag">Quarter-finalist</span>
           <ul class="points">
             <li>Combined <b>agentic tools</b> with specialized capabilities for students to achieve maximum efficiency from personalized education.</li>
           </ul>
@@ -516,11 +525,12 @@
       <article class="entry">
         <div class="gutter">
           <div class="dates">Jan 2024 - Jul 2024</div>
-          <span class="place">Teknofest national finalist</span>
+          <span class="place">Istanbul, Turkey</span>
         </div>
         <div class="body">
           <p class="role">Team Member</p>
           <span class="org">Tez-Türk</span>
+          <span class="tag">Teknofest national finalist</span>
           <ul class="points">
             <li><b>EMG gesture classification</b> on the Ninapro DB5 dataset; built an MLP classifier for a prosthetic hand.</li>
           </ul>
@@ -538,32 +548,8 @@
           <span class="psub">Personal website &amp; agentic RAG platform, solo, end-to-end</span>
         </div>
         <ul class="points">
-          <li><b>Frontend:</b> React 19 + TypeScript + Vite + Tailwind, deployed on Azure Static Web Apps.</li>
-          <li><b>Backend:</b> Python Azure Functions RAG using Azure OpenAI "On Your Data" + Azure AI Search (hybrid vector/semantic), secured with Managed Identity + Azure Key Vault.</li>
           <li>Features a custom AI assistant ("Lundo") and a document-intelligence + semantic-chunking indexing pipeline.</li>
           <li>Turned my bachelor thesis into animated, illustrated blog chapters, and translated what I learn in the lab into ongoing blog posts.</li>
-        </ul>
-      </article>
-
-      <article class="project">
-        <div class="phead">
-          <span class="pname">ESP32-S3 Bionic Hand</span>
-          <span class="psub">Real-time EMG-controlled bionic hand</span>
-        </div>
-        <ul class="points">
-          <li>Recognizes <b>11 hand gestures</b> in real time from <b>6 EMG sensors</b> (MyoWare) to drive a bionic prosthetic hand.</li>
-          <li>On-device ML with <b>TensorFlow Lite Micro</b> on the ESP32-S3: Int8-quantized MLP, TD4 EMG features, and real-time IIR filtering in C/C++, under 300 ms end-to-end latency.</li>
-        </ul>
-      </article>
-
-      <article class="project">
-        <div class="phead">
-          <span class="pname">liconn-ffn-truba</span>
-          <span class="psub">Open-source HPC connectomics pipeline</span>
-        </div>
-        <ul class="points">
-          <li>Trains Google's <b>Flood-Filling Network</b> (JAX) on real expansion-microscopy connectomics data, scaling 1 → 4 GPUs on TRUBA.</li>
-          <li>Public GitHub repository with an animated report.</li>
         </ul>
       </article>
     </section>
@@ -577,7 +563,7 @@
           <div class="si-meta">Turkish-German University · Beykoz, Istanbul <span class="yr">· Graduated Jun 2026 · GPA 3.14 / 4.0</span></div>
           <div class="si-desc">
             Bachelor thesis (in German): light-microscopic connectomics beyond the diffraction limit: expansion microscopy and AI-assisted segmentation of neural networks.
-            <span class="adv">Advisor: Prof. Dr. Atay Vural.</span>
+            <span class="adv">Advisors: Prof. Dr. Atay Vural, Assist. Prof. Dr. Betül Uluca.</span>
           </div>
         </div>
       </section>
@@ -601,6 +587,25 @@
       </section>
     </div>
 
+    <!-- ============ PUBLICATIONS ============ -->
+    <section class="section">
+      <div class="eyebrow"><h2>Publications</h2></div>
+      <div class="pub-sub">Book Chapter</div>
+      <div class="pub">
+        <span class="authors">Coskuner-Weber O., <b>Koca M.</b>, Uversky V. N.</span>
+        <span class="ptitle">“Molecular Crowding by Computational Approaches.”</span>
+        <span class="venue">In: Uversky V. N. (Ed.), <i>(Macro)Molecular Crowding: Life of the Pottage</i>. Subcellular Biochemistry, Vol. 109, pp. 471-497. Springer, Cham (2025).</span>
+        <span class="doi">DOI: 10.1007/978-3-032-03370-3_21 &middot; PMID: 41004013</span>
+      </div>
+      <div class="pub-sub">Science Communication</div>
+      <div class="pub">
+        <span class="authors"><b>Koca M.</b></span>
+        <span class="ptitle">“Kuantum-Klasik Bilinç Modelleri ve İnterdisipliner Perspektifler” <span class="tr">[Quantum-Classical Models of Consciousness and Interdisciplinary Perspectives].</span></span>
+        <span class="venue"><i>Quantium</i> (QTürkiye), Issue 5 (2025). In Turkish.</span>
+        <span class="doi"><a href="https://quantium.qturkiye.org/5-sayi/" style="color:inherit;">quantium.qturkiye.org/5-sayi</a></span>
+      </div>
+    </section>
+
     <!-- ============ COURSES ============ -->
     <section class="section">
       <div class="eyebrow"><h2>Courses</h2></div>
@@ -614,22 +619,6 @@
       </div>
     </section>
 
-    <!-- ============ PUBLICATIONS ============ -->
-    <section class="section">
-      <div class="eyebrow"><h2>Publications</h2></div>
-      <div class="pub">
-        <span class="authors">Coskuner-Weber O., Koca M., Uversky V. N.</span>
-        <span class="ptitle">“Molecular Crowding by Computational Approaches.”</span>
-        <span class="venue">Subcellular Biochemistry, Vol. 109, pp. 471-497 (2025). Review.</span>
-        <span class="doi">DOI: 10.1007/978-3-032-03370-3_21 &middot; PMID: 41004013</span>
-      </div>
-      <div class="pub">
-        <span class="authors">Koca M.</span>
-        <span class="ptitle">“Quantum-Classical Models of Consciousness and Interdisciplinary Perspectives” (in Turkish).</span>
-        <span class="venue">Quantum Dergisi, Issue 5 (qturkey.org).</span>
-      </div>
-    </section>
-
     <!-- ============ SKILLS ============ -->
     <section class="section">
       <div class="eyebrow"><h2>Skills</h2></div>
@@ -640,11 +629,11 @@
         </div>
         <div class="skill-row">
           <div class="k">Machine Learning</div>
-          <div class="v">Deep learning (CNN, LSTM, MLP, Flood-Filling Networks, U-Net), Random Forest, Gaussian Processes, LangChain / LangGraph, RAG</div>
+          <div class="v">Deep learning (CNN, LSTM, MLP, Flood-Filling Networks, U-Net), random forests, Gaussian processes, RAG</div>
         </div>
         <div class="skill-row">
           <div class="k">HPC &amp; Cloud</div>
-          <div class="v"><b>TRUBA HPC</b>, SLURM, multi-GPU training, Apptainer / Singularity, Azure (Functions, AI Search, OpenAI), Git / GitHub</div>
+          <div class="v"><b>TRUBA HPC</b>, Slurm, multi-GPU training, Apptainer / Singularity, Azure (Functions, AI Search, OpenAI), Git / GitHub</div>
         </div>
         <div class="skill-row">
           <div class="k">Imaging &amp; Bio</div>
@@ -657,13 +646,21 @@
       </div>
     </section>
 
-    <!-- ============ INTERESTS ============ -->
-    <section class="section">
-      <div class="eyebrow"><h2>Interests</h2></div>
-      <div class="fact">
-        <div class="v">Photography (street &amp; portrait) &nbsp;·&nbsp; running &nbsp;·&nbsp; interdisciplinary science &nbsp;·&nbsp; behavioral neuroscience.</div>
-      </div>
-    </section>
+    <!-- ============ INTERESTS + REFERENCES ============ -->
+    <div class="grid-2">
+      <section class="section">
+        <div class="eyebrow"><h2>Interests</h2></div>
+        <div class="fact">
+          <div class="v">Photography (street &amp; portrait) &nbsp;·&nbsp; running &nbsp;·&nbsp; interdisciplinary science &nbsp;·&nbsp; behavioral neuroscience.</div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="eyebrow"><h2>References</h2></div>
+        <div class="fact">
+          <div class="v">Available upon request.</div>
+        </div>
+      </section>
+    </div>
 
   </main>
 
