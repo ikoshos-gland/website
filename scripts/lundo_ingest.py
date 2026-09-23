@@ -41,7 +41,7 @@ def post(url: str, token: str, payload: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="https://mertoshi.mertoshi.workers.dev")
+    ap.add_argument("--url", default="https://mertoshi.online")
     ap.add_argument("--batch", type=int, default=20)
     args = ap.parse_args()
 

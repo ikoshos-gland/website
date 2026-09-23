@@ -4,6 +4,14 @@
   "compatibility_date": "2026-09-21",
   // Lundo API (worker/index.ts) handles /api/*; everything else is the static site.
   "main": "worker/index.ts",
+  // Keep the *.workers.dev address as a fallback URL.
+  "workers_dev": true,
+  // mertoshi.online is a Cloudflare zone (nameservers moved from GoDaddy on
+  // 2026-09-23); Cloudflare creates the DNS records and certificates itself.
+  "routes": [
+    { "pattern": "mertoshi.online", "custom_domain": true },
+    { "pattern": "www.mertoshi.online", "custom_domain": true }
+  ],
   "observability": {
     "enabled": true
   },
