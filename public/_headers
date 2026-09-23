@@ -1,0 +1,12 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/neurons/*
+  Cache-Control: public, max-age=2592000
+/img/*
+  Cache-Control: public, max-age=2592000
+/cv-assets/*
+  Cache-Control: public, max-age=2592000
+/ng/*
+  Cache-Control: public, max-age=2592000
+/ngdata/*
+  Cache-Control: public, max-age=2592000

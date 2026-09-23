@@ -10,10 +10,10 @@ import { PRESETS } from './presets';
 export type Lang = 'en' | 'tr' | 'de';
 export type PresetId = 'overview' | 'reference' | 'split' | 'giants';
 
-// Published data: Azure Blob Storage, anonymous read, CORS enabled.
-// Layout under the base: raw/, gt/, seg070/ (Neuroglancer precomputed).
-// If this is ever empty the page says so instead of loading.
-const PROD_DATA_BASE = 'https://mertoshidata.blob.core.windows.net/ngdata/liconn-test/v1';
+// Published data: served by the site itself from public/ngdata (Cloudflare
+// Pages, same origin, so no CORS). Layout under the base: raw/, gt/, seg070/
+// (Neuroglancer precomputed). Neuroglancer needs an absolute URL.
+const PROD_DATA_BASE = `${window.location.origin}/ngdata/liconn-test/v1`;
 
 // Local testing: VITE_NG_DATA_URL=http://localhost:9000 in .env.local together
 // with `python scripts/serve_ng_local.py`.

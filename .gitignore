@@ -50,3 +50,13 @@ content/_blog_drafts/
 
 # Generated bibliography (merged from zotero.bib + references.bib at build time)
 content/_bibliography.bib
+
+# Neuroglancer data (177 MB), deployed with the site but kept out of git.
+# Source: mertoshi-azure-yedek/ngdata-yukleme-kopyasi (gz/ trees decompressed).
+public/ngdata/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

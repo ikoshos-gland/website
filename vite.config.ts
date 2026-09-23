@@ -9,6 +9,8 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeCitation from 'rehype-citation';
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
 
@@ -88,15 +90,13 @@ export default defineConfig(({ mode }) => {
       port: Number(process.env.PORT) || 3000,
       host: '0.0.0.0',
     },
-    plugins: [mergeBib, mdxGuarded, react()],
+    plugins: [mergeBib, mdxGuarded, react(), cloudflare()],
     define: {
       'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-      // In production, call the backend through the Static Web App's own
-      // same-origin `/api` route (SWA linked backend). An empty base makes
-      // fetch() hit `/api/...` on the SWA domain, which SWA proxies to the
-      // linked Function App with its auth token — so the Function App can be
-      // locked to SWA-only traffic. Local dev still targets the func host.
+      // In production, call the backend through the site's own same-origin
+      // `/api` route (Cloudflare Worker, wrangler.jsonc). An empty base makes fetch()
+      // hit `/api/...` on the site domain. Local dev still targets the func host.
       'import.meta.env.VITE_RAG_API_URL': JSON.stringify(
         env.VITE_RAG_API_URL || (mode === 'production' ? '' : 'http://localhost:7071')
       ),
