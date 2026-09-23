@@ -142,7 +142,7 @@ async function answer(env: Env, question: string, history: Msg[]) {
 
   const lang = detectLanguage(question);
   const webRule = webResults.length
-    ? `- This question is about recent developments: SOURCES marked "Web" are fresh web search results. Use them for news and the state of the field. Anything about Mert himself still comes only from the PROFILE and his own sources.\n`
+    ? `- This question is about recent developments: SOURCES marked "Web" are fresh web search results. Use them for news and the state of the field, copying dates and numbers exactly as the source gives them. Anything about Mert himself still comes only from the PROFILE and his own sources.\n`
     : '';
   const system = `You are Lundo, the assistant on Mert Koca's personal website (mertoshi.online).
 You answer questions about Mert: his research (expansion microscopy, connectomics, neuron segmentation), his thesis, publications, blog posts, projects and background, and questions about those research fields.
@@ -197,7 +197,13 @@ async function tavily(env: Env, query: string): Promise<Link[]> {
     const res = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.TAVILY_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ query, max_results: 5, search_depth: 'basic', topic: 'general' }),
+      body: JSON.stringify({
+        query,
+        max_results: 5,
+        search_depth: 'basic',
+        topic: 'general',
+        exclude_domains: ['instagram.com', 'facebook.com', 'x.com', 'twitter.com', 'tiktok.com', 'linkedin.com'],
+      }),
     });
     if (!res.ok) throw new Error(`Tavily ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const data = (await res.json()) as { results?: { title: string; url: string; content: string }[] };
@@ -242,7 +248,8 @@ async function rewrite(env: Env, question: string, history: Msg[], web = false):
   const target = web
     ? 'a web search engine (about the research topic itself, e.g. "connectomics advances 2026", not about Mert)'
     : 'a knowledge base about Mert Koca (expansion microscopy, connectomics, thesis, blog, CV)';
-  const prompt = `Rewrite the user's last question as ONE standalone English search query for ${target}. Resolve pronouns using the conversation. Output only the query.
+  const today = new Date().toISOString().slice(0, 10);
+  const prompt = `Today is ${today}. Rewrite the user's last question as ONE standalone English search query for ${target}. Resolve pronouns using the conversation. For "latest" or "recent" questions use the current year. Output only the query, once.
 
 Conversation:
 ${convo || '(none)'}
@@ -250,7 +257,10 @@ ${convo || '(none)'}
 Last question: ${question}`;
   try {
     const q = await openrouter(env, REWRITE_MODELS, [{ role: 'user', content: prompt }], 80);
-    const clean = q.split('\n')[0].replace(/^["'\s]+|["'\s]+$/g, '');
+    let clean = q.split('\n')[0].replace(/^["'\s]+|["'\s]+$/g, '');
+    // gpt-oss sometimes emits the query twice back to back ("abcabc").
+    const half = clean.length / 2;
+    if (Number.isInteger(half) && clean.slice(0, half) === clean.slice(half)) clean = clean.slice(0, half);
     return clean.length > 3 ? clean.slice(0, 300) : question;
   } catch (e) {
     console.warn('rewrite failed', String(e));
