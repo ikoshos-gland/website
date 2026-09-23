@@ -8,7 +8,7 @@
 //   2. retrieve : hybrid = dense (bge-m3 -> Vectorize) + keyword (D1 FTS5 BM25),
 //                 fused with reciprocal rank fusion
 //   3. rerank   : bge-reranker-base cross-encoder, blended with the fused rank
-//   4. answer   : OpenRouter, gpt-oss-120b on Cerebras first, free models as
+//   4. answer   : OpenRouter, GLM 5.3 Flash first (then DeepSeek, Gemini), free models as
 //                 fallback; the pinned profile is always in the prompt, retrieved
 //                 chunks are numbered [n], answer language is detected in code
 //
@@ -44,11 +44,16 @@ const RERANK_MODEL = '@cf/baai/bge-reranker-base';
 // to the next. (qwen3.8 on the free tier dropped Turkish letters like ğ/ç.)
 // Spread across providers: free models get rate-limited upstream one at a time.
 // `openrouter/free` is OpenRouter's router to whatever free model is available.
-// First choice is paid (OpenRouter credit): gpt-oss-120b on Cerebras, ~$0.0025
-// per question and a few seconds end to end. The free models are the fallback.
-const PAID_MODEL = 'openai/gpt-oss-120b';
+// Paid models first (OpenRouter credit, ~$0.0015 per question). Chosen with
+// scripts/lundo_compare_models.py on hallucination probes (2026-09-23):
+// glm-5.3-flash, deepseek-v4.1-flash and gemini-3.8-flash made nothing up;
+// gpt-oss-120b on Cerebras was fastest but kept inventing a birthplace.
+// `:nitro` routes to the highest-throughput provider. Free models come last.
+const PAID_MODEL = 'z-ai/glm-5.3-flash';
 const ANSWER_MODELS = [
   PAID_MODEL,
+  'deepseek/deepseek-v4.1-flash:nitro',
+  'google/gemini-3.8-flash',
   'nvidia/nemotron-3-super-120b-a12b:free',
   'google/gemma-4-31b-it:free',
   'nvidia/nemotron-3-ultra-550b-a55b:free',
@@ -57,6 +62,7 @@ const ANSWER_MODELS = [
 ];
 const REWRITE_MODELS = [
   PAID_MODEL,
+  'deepseek/deepseek-v4.1-flash:nitro',
   'nvidia/nemotron-3.5-lightning:free',
   'google/gemma-4-26b-a4b-it:free',
   'nvidia/nemotron-3-super-120b-a12b:free',
@@ -95,7 +101,15 @@ export default {
         }
       }
 
-      const body = (await request.json()) as { message?: string; query?: string; conversation_history?: Msg[] };
+      const body = (await request.json()) as {
+        message?: string;
+        query?: string;
+        conversation_history?: Msg[];
+        model?: string;
+      };
+      // Admin-only: force one answer model, for comparing models on the same questions.
+      const isAdmin = !!env.ADMIN_TOKEN && request.headers.get('authorization') === `Bearer ${env.ADMIN_TOKEN}`;
+      const models = isAdmin && body.model ? [body.model] : ANSWER_MODELS;
       const question = (body.message ?? body.query ?? '').toString().slice(0, 2000).trim();
       if (!question) return json({ error: 'Empty message' }, 400);
       const history = (body.conversation_history ?? []).slice(-6);
@@ -105,7 +119,7 @@ export default {
         return json({ results: chunks.map(toCitation), debug });
       }
 
-      const result = await answer(env, question, history);
+      const result = await answer(env, question, history, models);
       if (url.pathname === '/api/agent-stream') {
         return json({
           events: [
@@ -124,8 +138,10 @@ export default {
 
 // ---------------------------------------------------------------- answering
 
-async function answer(env: Env, question: string, history: Msg[]) {
-  const web = needsWeb(question) && !!env.TAVILY_API_KEY;
+async function answer(env: Env, question: string, history: Msg[], models = ANSWER_MODELS) {
+  // A follow-up to a news question ("which of these ...?") needs the web too.
+  const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const web = (needsWeb(question) || needsWeb(lastUser)) && !!env.TAVILY_API_KEY;
   const searchQuery = await rewrite(env, question, history, web);
   const [{ chunks }, profile, webResults] = await Promise.all([
     retrieve(env, searchQuery, question),
@@ -168,7 +184,7 @@ ${context || '(no matching sources)'}`;
     // to the language of the (mostly English/German) sources.
     { role: 'user', content: `${question}\n\n(Answer in ${lang}.)` },
   ];
-  const raw = await openrouter(env, ANSWER_MODELS, messages, 900);
+  const raw = await openrouter(env, models, messages, 900);
   // Some models write 【3】 or cite the profile; normalise to [3] and drop the rest.
   const text = raw
     .replace(/【\s*(\d+)\s*】/g, '[$1]')
@@ -293,16 +309,17 @@ async function openrouterOnce(env: Env, model: string, messages: unknown[], maxT
       'x-title': 'Lundo (mertoshi.online)',
     },
     body: JSON.stringify(
-      model === PAID_MODEL
+      !model.endsWith(':free') && model !== 'openrouter/free'
         ? {
-            // Paid, fast path: pin Cerebras. gpt-oss always reasons, so keep it
-            // short and leave headroom in max_tokens for the answer itself.
+            // Paid models: several (Gemini, GLM) refuse to run with reasoning
+            // off, so allow a short hidden reasoning pass and leave headroom in
+            // max_tokens for the answer itself. gpt-oss is pinned to Cerebras.
             model,
             messages,
             max_tokens: maxTokens + 1000,
             temperature: 0.2,
             reasoning: { effort: 'low', exclude: true },
-            provider: { order: ['cerebras'], allow_fallbacks: false },
+            ...(model === 'openai/gpt-oss-120b' ? { provider: { order: ['cerebras'], allow_fallbacks: false } } : {}),
           }
         : {
             model,

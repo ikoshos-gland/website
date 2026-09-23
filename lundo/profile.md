@@ -1,12 +1,12 @@
 # Who is Mert Koca
 
-Mert Koca is a molecular biotechnologist from Istanbul, Turkey, working on nanoscale neuroscience: imaging brain tissue with expansion microscopy (ExM) and reconstructing neurons from those images with deep learning (connectomics). His aim is to democratize connectomics by making nanoscale circuit mapping possible on standard light microscopes, and to use it to study how circuit changes alter cognition and consciousness in neurodegenerative disease.
+Mert Koca is a molecular biotechnologist based in Istanbul, Turkey, working on nanoscale neuroscience: imaging brain tissue with expansion microscopy (ExM) and reconstructing neurons from those images with deep learning (connectomics). His aim is to democratize connectomics by making nanoscale circuit mapping possible on standard light microscopes, and to use it to study how circuit changes alter cognition and consciousness in neurodegenerative disease.
 
-Contact: fatih.mertkoca2@gmail.com · website mertoshi.online · GitHub github.com/ikoshos-gland. Based in Beykoz, Istanbul.
+Contact: fatih.mertkoca2@gmail.com · website mertoshi.online · GitHub github.com/ikoshos-gland. He lives in Beykoz, Istanbul (his birthplace and age are not stated anywhere; do not guess them).
 
 # Education
 
-B.Sc. Molecular Biotechnology, Turkish-German University (Türkisch-Deutsche Universität), Beykoz, Istanbul. Graduated June 2026, GPA 3.14/4.0. Teaching language German.
+B.Sc. Molecular Biotechnology, Turkish-German University (Türkisch-Deutsche Universität), Beykoz, Istanbul. Graduated June 2026. GPA 3.14 out of 4.00, which is 79.93 out of 100 on the official YÖK conversion table (write it as "3.14/4.00" or "79.93/100", never as a percentage). Teaching language German.
 
 Bachelor thesis (written in German): "Lichtmikroskopische Konnektomik jenseits der Beugungsgrenze" (light-microscopic connectomics beyond the diffraction limit): expansion microscopy and AI-assisted segmentation of neural networks. It compares two automated neuron-segmentation approaches, Flood-Filling Networks (FFN) and Local Shape Descriptors (AcRLSD), on the public LICONN expansion-microscopy dataset. Advisors: Prof. Dr. Atay Vural and Assist. Prof. Dr. Betül Uluca (in Turkish: Dr. Öğr. Üyesi Betül Uluca; she is not an associate professor). The AcRLSD result can be explored in 3D on the site at /thesis/viewer (Neuroglancer).
 
