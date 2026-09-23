@@ -1,0 +1,321 @@
+// Lundo: the RAG chatbot behind /api/*. Everything else is served from static
+// assets (the React site). Same response shapes as the old Azure Functions
+// backend, so hooks/useRagChat.ts is unchanged.
+//
+// Pipeline per question:
+//   1. rewrite  : small LLM turns (history + question) into a standalone English
+//                 search query (handles follow-ups and TR/DE questions)
+//   2. retrieve : hybrid = dense (bge-m3 -> Vectorize) + keyword (D1 FTS5 BM25),
+//                 fused with reciprocal rank fusion
+//   3. rerank   : bge-reranker-base cross-encoder, blended with the fused rank
+//   4. answer   : OpenRouter free model with a fallback list; the pinned profile
+//                 is always in the prompt, retrieved chunks are numbered [n]
+//
+// Corpus is built locally (scripts/lundo_build_corpus.py) and pushed through
+// POST /api/admin/ingest (scripts/lundo_ingest.py).
+
+interface Env {
+  ASSETS: Fetcher;
+  AI: Ai;
+  VECTORIZE: VectorizeIndex;
+  DB: D1Database;
+  CHAT_LIMIT?: RateLimit;
+  OPENROUTER_API_KEY: string;
+  ADMIN_TOKEN: string;
+}
+
+interface Chunk {
+  id: string;
+  doc: string;
+  title: string;
+  section: string;
+  url: string;
+  lang: string;
+  text: string;
+}
+
+type Msg = { role: 'user' | 'assistant'; content: string };
+
+const EMBED_MODEL = '@cf/baai/bge-m3';
+const RERANK_MODEL = '@cf/baai/bge-reranker-base';
+const ANSWER_MODELS = [
+  'qwen/qwen3.8-27b:free',
+  'google/gemma-4-31b-it:free',
+  'nvidia/nemotron-3-super-120b-a12b:free',
+];
+const REWRITE_MODELS = ['google/gemma-4-26b-a4b-it:free', 'qwen/qwen3.8-27b:free'];
+const TOP_K = 7;
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+
+    try {
+      if (url.pathname === '/api/health') {
+        return json({ status: env.OPENROUTER_API_KEY ? 'healthy' : 'unconfigured' });
+      }
+      if (url.pathname === '/api/admin/ingest' && request.method === 'POST') {
+        return await ingest(request, env);
+      }
+      if (request.method !== 'POST') return json({ error: 'Not found' }, 404);
+
+      if (env.CHAT_LIMIT) {
+        const ip = request.headers.get('cf-connecting-ip') ?? 'anon';
+        const { success } = await env.CHAT_LIMIT.limit({ key: ip });
+        if (!success) {
+          return new Response(JSON.stringify({ error: 'Too many requests' }), {
+            status: 429,
+            headers: { 'content-type': 'application/json', 'retry-after': '60' },
+          });
+        }
+      }
+
+      const body = (await request.json()) as { message?: string; query?: string; conversation_history?: Msg[] };
+      const question = (body.message ?? body.query ?? '').toString().slice(0, 2000).trim();
+      if (!question) return json({ error: 'Empty message' }, 400);
+      const history = (body.conversation_history ?? []).slice(-6);
+
+      if (url.pathname === '/api/search') {
+        const { chunks, debug } = await retrieve(env, question, question);
+        return json({ results: chunks.map(toCitation), debug });
+      }
+
+      const result = await answer(env, question, history);
+      if (url.pathname === '/api/agent-stream') {
+        return json({
+          events: [
+            { type: 'status', tool: 'search', message: `Searched: ${result.searchQuery}` },
+            { type: 'response', answer: result.answer, citations: result.citations },
+          ],
+        });
+      }
+      return json({ answer: result.answer, citations: result.citations });
+    } catch (err) {
+      console.error(err);
+      return json({ error: 'Lundo is having trouble right now. Please try again.' }, 500);
+    }
+  },
+} satisfies ExportedHandler<Env>;
+
+// ---------------------------------------------------------------- answering
+
+async function answer(env: Env, question: string, history: Msg[]) {
+  const searchQuery = await rewrite(env, question, history);
+  const [{ chunks }, profile] = await Promise.all([
+    retrieve(env, searchQuery, question),
+    env.DB.prepare("SELECT text FROM chunks WHERE doc = 'profile' ORDER BY id").all<{ text: string }>(),
+  ]);
+
+  const profileText = profile.results.map((r) => r.text).join('\n\n');
+  const context = chunks
+    .map((c, i) => `[${i + 1}] ${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.text}`)
+    .join('\n\n---\n\n');
+
+  const system = `You are Lundo, the assistant on Mert Koca's personal website (mertoshi.online).
+You answer questions about Mert: his research (expansion microscopy, connectomics, neuron segmentation), his thesis, publications, blog posts, projects and background.
+
+Rules:
+- Use ONLY the PROFILE and the numbered SOURCES below. If they do not contain the answer, say you don't know and suggest contacting Mert. Never invent facts, numbers, dates or publications.
+- Cite the sources you use inline as [1], [2]. The profile needs no citation.
+- Reply in the language of the user's last message (English, Turkish or German). Refer to Mert in the third person.
+- Be concise and concrete; explain technical terms briefly for non-experts.
+
+PROFILE
+${profileText}
+
+SOURCES
+${context || '(no matching sources)'}`;
+
+  const messages = [
+    { role: 'system', content: system },
+    ...history.map((m) => ({ role: m.role, content: m.content.slice(0, 2000) })),
+    { role: 'user', content: question },
+  ];
+  const text = await openrouter(env, ANSWER_MODELS, messages, 900);
+
+  const cited = new Set([...text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]) - 1));
+  const used = chunks.filter((_, i) => cited.has(i));
+  return {
+    answer: text,
+    citations: (used.length ? used : chunks.slice(0, 3)).map(toCitation),
+    searchQuery,
+  };
+}
+
+async function rewrite(env: Env, question: string, history: Msg[]): Promise<string> {
+  const convo = history.map((m) => `${m.role}: ${m.content.slice(0, 500)}`).join('\n');
+  const prompt = `Rewrite the user's last question as ONE standalone English search query for a knowledge base about Mert Koca (expansion microscopy, connectomics, thesis, blog, CV). Resolve pronouns using the conversation. Output only the query.
+
+Conversation:
+${convo || '(none)'}
+
+Last question: ${question}`;
+  try {
+    const q = await openrouter(env, REWRITE_MODELS, [{ role: 'user', content: prompt }], 80);
+    const clean = q.split('\n')[0].replace(/^["'\s]+|["'\s]+$/g, '');
+    return clean.length > 3 ? clean.slice(0, 300) : question;
+  } catch {
+    return question;
+  }
+}
+
+async function openrouter(env: Env, models: string[], messages: unknown[], maxTokens: number): Promise<string> {
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+      'content-type': 'application/json',
+      'http-referer': 'https://mertoshi.online',
+      'x-title': 'Lundo (mertoshi.online)',
+    },
+    body: JSON.stringify({
+      models,
+      messages,
+      max_tokens: maxTokens,
+      temperature: 0.2,
+      reasoning: { exclude: true },
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const text = data.choices?.[0]?.message?.content ?? '';
+  return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+}
+
+// ---------------------------------------------------------------- retrieval
+
+async function retrieve(env: Env, searchQuery: string, original: string) {
+  const queries = searchQuery === original ? [searchQuery] : [searchQuery, original];
+  const emb = (await env.AI.run(EMBED_MODEL, { text: queries })) as { data: number[][] };
+
+  const [denseLists, sparse] = await Promise.all([
+    Promise.all(emb.data.map((v) => env.VECTORIZE.query(v, { topK: 15 }))),
+    keywordSearch(env, `${searchQuery} ${original}`),
+  ]);
+
+  // Reciprocal rank fusion over every ranked list.
+  const rrf = new Map<string, number>();
+  const add = (ids: string[]) => ids.forEach((id, r) => rrf.set(id, (rrf.get(id) ?? 0) + 1 / (60 + r)));
+  denseLists.forEach((l) => add(l.matches.map((m) => m.id)));
+  add(sparse);
+
+  const candidates = [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
+  if (!candidates.length) return { chunks: [] as Chunk[], debug: [] };
+
+  const ids = candidates.map(([id]) => id);
+  const rows = await env.DB.prepare(
+    `SELECT * FROM chunks WHERE id IN (${ids.map(() => '?').join(',')}) AND doc != 'profile'`,
+  )
+    .bind(...ids)
+    .all<Chunk>();
+  const byId = new Map(rows.results.map((r) => [r.id, r]));
+  const pool = candidates.filter(([id]) => byId.has(id));
+  if (!pool.length) return { chunks: [] as Chunk[], debug: [] };
+
+  // Cross-encoder rerank. The reranker is English-centric, so blend its score
+  // with the (language-neutral) fused rank instead of trusting it alone.
+  let rerank = new Map<number, number>();
+  try {
+    // `query` is required by the model but missing from the generated types.
+    const input = {
+      query: searchQuery,
+      contexts: pool.map(([id]) => ({ text: `${byId.get(id)!.title}. ${byId.get(id)!.text}`.slice(0, 2000) })),
+    } as Ai_Cf_Baai_Bge_Reranker_Base_Input;
+    const rr = (await env.AI.run(RERANK_MODEL, input)) as { response?: { id: number; score: number }[] };
+    rerank = new Map((rr.response ?? []).map((r) => [r.id, r.score]));
+  } catch (e) {
+    console.warn('rerank failed', e);
+  }
+  const maxRrf = pool[0][1];
+  const scored = pool.map(([id, s], i) => {
+    // Workers AI returns the reranker score already squashed to 0..1.
+    const rerankProb = rerank.get(i) ?? 0;
+    const parts = { fused: +(s / maxRrf).toFixed(3), rerank: +rerankProb.toFixed(3) };
+    return { chunk: byId.get(id)!, score: 0.5 * parts.fused + 0.5 * parts.rerank, parts };
+  });
+  scored.sort((a, b) => b.score - a.score);
+
+  // Keep at most 3 chunks per document so one long source can't crowd out the rest.
+  const perDoc = new Map<string, number>();
+  const chunks: Chunk[] = [];
+  for (const { chunk } of scored) {
+    const n = perDoc.get(chunk.doc) ?? 0;
+    if (n >= 3) continue;
+    perDoc.set(chunk.doc, n + 1);
+    chunks.push(chunk);
+    if (chunks.length >= TOP_K) break;
+  }
+  const debug = scored.slice(0, 12).map((s) => ({ doc: s.chunk.doc, section: s.chunk.section, ...s.parts }));
+  return { chunks, debug };
+}
+
+async function keywordSearch(env: Env, text: string): Promise<string[]> {
+  const terms = [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [])].slice(0, 24);
+  if (!terms.length) return [];
+  const match = terms.map((t) => `"${t}"`).join(' OR ');
+  const rows = await env.DB.prepare(
+    'SELECT id FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts) LIMIT 15',
+  )
+    .bind(match)
+    .all<{ id: string }>();
+  return rows.results.map((r) => r.id);
+}
+
+function toCitation(c: Chunk) {
+  return {
+    title: c.section ? `${c.title} · ${c.section}` : c.title,
+    content: c.text.slice(0, 400),
+    url: c.url || undefined,
+  };
+}
+
+// ---------------------------------------------------------------- ingestion
+
+async function ingest(request: Request, env: Env): Promise<Response> {
+  if (!env.ADMIN_TOKEN || request.headers.get('authorization') !== `Bearer ${env.ADMIN_TOKEN}`) {
+    return json({ error: 'Unauthorized' }, 401);
+  }
+  const { chunks, reset } = (await request.json()) as { chunks: Chunk[]; reset?: boolean };
+
+  await env.DB.batch([
+    env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, doc TEXT, title TEXT, section TEXT, url TEXT, lang TEXT, text TEXT)',
+    ),
+    env.DB.prepare(
+      "CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(id UNINDEXED, title, section, text, tokenize='unicode61 remove_diacritics 2')",
+    ),
+  ]);
+
+  if (reset) {
+    const old = await env.DB.prepare('SELECT id FROM chunks').all<{ id: string }>();
+    const oldIds = old.results.map((r) => r.id);
+    for (let i = 0; i < oldIds.length; i += 500) await env.VECTORIZE.deleteByIds(oldIds.slice(i, i + 500));
+    await env.DB.batch([env.DB.prepare('DELETE FROM chunks'), env.DB.prepare('DELETE FROM chunks_fts')]);
+  }
+  if (!chunks?.length) return json({ ok: true, inserted: 0 });
+
+  const emb = (await env.AI.run(EMBED_MODEL, {
+    text: chunks.map((c) => `${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.text}`),
+  })) as { data: number[][] };
+
+  await env.VECTORIZE.upsert(chunks.map((c, i) => ({ id: c.id, values: emb.data[i], metadata: { doc: c.doc } })));
+  await env.DB.batch(
+    chunks.flatMap((c) => [
+      env.DB.prepare('INSERT OR REPLACE INTO chunks VALUES (?,?,?,?,?,?,?)').bind(
+        c.id, c.doc, c.title, c.section, c.url, c.lang, c.text,
+      ),
+      env.DB.prepare('DELETE FROM chunks_fts WHERE id = ?').bind(c.id),
+      env.DB.prepare('INSERT INTO chunks_fts (id, title, section, text) VALUES (?,?,?,?)').bind(
+        c.id, c.title, c.section, c.text,
+      ),
+    ]),
+  );
+  return json({ ok: true, inserted: chunks.length });
+}

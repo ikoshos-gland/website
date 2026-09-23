@@ -2,10 +2,28 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mertoshi",
   "compatibility_date": "2026-09-21",
+  // Lundo API (worker/index.ts) handles /api/*; everything else is the static site.
+  "main": "worker/index.ts",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vectorize": [
+    { "binding": "VECTORIZE", "index_name": "lundo" }
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lundo", "database_id": "e8e23a77-22ac-42ae-ab36-aefe7d57d251" }
+  ],
+  // 12 chat requests per minute per IP.
+  "ratelimits": [
+    { "name": "CHAT_LIMIT", "namespace_id": "1001", "simple": { "limit": 12, "period": 60 } }
+  ]
+  // Secrets (set with `npx wrangler secret put <NAME>`): OPENROUTER_API_KEY, ADMIN_TOKEN
 }

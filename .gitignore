@@ -60,3 +60,6 @@ public/ngdata/
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Lundo corpus (regenerable, contains full thesis text)
+lundo/chunks.jsonl

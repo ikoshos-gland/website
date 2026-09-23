@@ -1,0 +1,9 @@
+# Book chapter: Molecular Crowding by Computational Approaches (2025)
+
+Coskuner-Weber O., Koca M., Uversky V. N. "Molecular Crowding by Computational Approaches." In: Uversky V. N. (Ed.), (Macro)Molecular Crowding: Life of the Pottage. Subcellular Biochemistry, Vol. 109, pp. 471-497. Springer, Cham (2025). DOI: 10.1007/978-3-032-03370-3_21, PMID: 41004013. Mert Koca is the second author (Molecular Biotechnology, Turkish-German University); Orkid Coskuner-Weber is at the same department and Vladimir N. Uversky at the University of South Florida.
+
+Summary of the chapter: molecular crowding, the dense packing of proteins, nucleic acids and other macromolecules inside cells, changes the structure, behavior and function of biomolecules and the course of biochemical reactions. Crowding is hard to study experimentally: realistic in vitro models, concentration control, and separating crowding from other interactions are all difficult. The chapter therefore reviews computational approaches: molecular dynamics, Monte Carlo and Brownian dynamics simulations, lattice models, finite element analysis, coarse-grained modeling, QM/MM simulations and multi-scale modeling, and what each reveals about crowding at the molecular level. It closes with future directions that combine quantum computing, machine learning and classical simulation.
+
+# Popular science article: Quantum-Classical Models of Consciousness (2025)
+
+Koca M. "Kuantum-Klasik Bilinç Modelleri ve İnterdisipliner Perspektifler" (Quantum-Classical Models of Consciousness and Interdisciplinary Perspectives). Quantium, the quantum magazine published by QTürkiye, Issue 5 (2025), in Turkish. Online: quantium.qturkiye.org/5-sayi. The article discusses models that combine quantum and classical physics to explain consciousness, and the interdisciplinary perspectives around them.
