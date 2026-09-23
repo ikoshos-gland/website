@@ -8,8 +8,9 @@
 //   2. retrieve : hybrid = dense (bge-m3 -> Vectorize) + keyword (D1 FTS5 BM25),
 //                 fused with reciprocal rank fusion
 //   3. rerank   : bge-reranker-base cross-encoder, blended with the fused rank
-//   4. answer   : OpenRouter free model with a fallback list; the pinned profile
-//                 is always in the prompt, retrieved chunks are numbered [n]
+//   4. answer   : OpenRouter, gpt-oss-120b on Cerebras first, free models as
+//                 fallback; the pinned profile is always in the prompt, retrieved
+//                 chunks are numbered [n], answer language is detected in code
 //
 // Corpus is built locally (scripts/lundo_build_corpus.py) and pushed through
 // POST /api/admin/ingest (scripts/lundo_ingest.py).
@@ -42,7 +43,11 @@ const RERANK_MODEL = '@cf/baai/bge-reranker-base';
 // to the next. (qwen3.8 on the free tier dropped Turkish letters like ğ/ç.)
 // Spread across providers: free models get rate-limited upstream one at a time.
 // `openrouter/free` is OpenRouter's router to whatever free model is available.
+// First choice is paid (OpenRouter credit): gpt-oss-120b on Cerebras, ~$0.0025
+// per question and a few seconds end to end. The free models are the fallback.
+const PAID_MODEL = 'openai/gpt-oss-120b';
 const ANSWER_MODELS = [
+  PAID_MODEL,
   'nvidia/nemotron-3-super-120b-a12b:free',
   'google/gemma-4-31b-it:free',
   'nvidia/nemotron-3-ultra-550b-a55b:free',
@@ -50,6 +55,7 @@ const ANSWER_MODELS = [
   'openrouter/free',
 ];
 const REWRITE_MODELS = [
+  PAID_MODEL,
   'nvidia/nemotron-3.5-lightning:free',
   'google/gemma-4-26b-a4b-it:free',
   'nvidia/nemotron-3-super-120b-a12b:free',
@@ -129,14 +135,15 @@ async function answer(env: Env, question: string, history: Msg[]) {
     .map((c, i) => `[${i + 1}] ${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.text}`)
     .join('\n\n---\n\n');
 
+  const lang = detectLanguage(question);
   const system = `You are Lundo, the assistant on Mert Koca's personal website (mertoshi.online).
 You answer questions about Mert: his research (expansion microscopy, connectomics, neuron segmentation), his thesis, publications, blog posts, projects and background.
 
 Rules:
-- Use ONLY the PROFILE and the numbered SOURCES below. If they do not contain the answer, say you don't know and suggest contacting Mert. Never invent facts, numbers, dates or publications.
-- The PROFILE is the authority on what Mert himself did. The thesis and blog SOURCES also describe other researchers' work (literature, methods in general); never present that as Mert's own work unless the source says he did it.
+- Use ONLY the PROFILE and the numbered SOURCES below. The PROFILE is a full, reliable source: answer directly from it (datasets, numbers, dates, people) without needing a numbered source. If neither contains the answer, say you don't know and suggest contacting Mert. Never invent facts, numbers, dates or publications.
+- The PROFILE is the authority on what Mert himself did. The thesis and blog SOURCES also describe other researchers' work (literature, methods in general); never present that as Mert's own work unless the source says he did it. When asked what Mert used, did or achieved, list only what the PROFILE states, and describe other methods from the sources only as background ("his thesis also reviews ...").
 - Cite the sources you use inline as [1], [2]. Do not cite the profile.
-- Reply in the language of the user's last message (English, Turkish or German). Refer to Mert in the third person.
+- Write your whole answer in ${lang}, even when the sources are in another language. Refer to Mert in the third person.
 - Be concise and concrete; explain technical terms briefly for non-experts.
 
 PROFILE
@@ -148,14 +155,16 @@ ${context || '(no matching sources)'}`;
   const messages = [
     { role: 'system', content: system },
     ...history.map((m) => ({ role: m.role, content: m.content.slice(0, 2000) })),
-    { role: 'user', content: question },
+    // Restating the language rule next to the question: models otherwise drift
+    // to the language of the (mostly English/German) sources.
+    { role: 'user', content: `${question}\n\n(Answer in ${lang}.)` },
   ];
   const raw = await openrouter(env, ANSWER_MODELS, messages, 900);
   // Some models write 【3】 or cite the profile; normalise to [3] and drop the rest.
   const text = raw
     .replace(/【\s*(\d+)\s*】/g, '[$1]')
     .replace(/\s*【[^】]*】/g, '')
-    .replace(/\s*\[(?:profile|PROFILE|profil|Profil)\]/g, '');
+    .replace(/\s*[[(](?:profile|PROFILE|Profile|profil|Profil)[\])]/g, '');
 
   // [2] and grouped forms like [1, 3] or [1][2]
   const cited = new Set(
@@ -167,6 +176,22 @@ ${context || '(no matching sources)'}`;
     citations: used.map(toCitation),
     searchQuery,
   };
+}
+
+// Cheap heuristic for the three site languages; models follow an explicit
+// "Answer in X" far more reliably than "the language of the question".
+function detectLanguage(text: string): 'Turkish' | 'German' | 'English' {
+  const t = text.toLowerCase();
+  const words = t.match(/[\p{L}]+/gu) ?? [];
+  const count = (list: string[]) => words.filter((w) => list.includes(w)).length;
+  const tr = count(['ne', 'nedir', 'nasıl', 'neden', 'niye', 'hangi', 'mi', 'mı', 'mu', 'mü', 've', 'bir', 'bu', 'şu',
+    'kim', 'kaç', 'için', 'ile', 'var', 'yok', 'peki', 'onun', 'hakkında', 'nerede', 'değil']);
+  const de = count(['der', 'die', 'das', 'und', 'ist', 'hat', 'welche', 'welcher', 'welches', 'wie', 'warum',
+    'worum', 'wer', 'wann', 'nicht', 'ein', 'eine', 'er', 'sein', 'seine', 'seiner', 'seinem', 'es', 'geht',
+    'gibt', 'mit', 'für', 'über', 'bei', 'von', 'zu', 'im', 'dem', 'den', 'des', 'ich', 'arbeit', 'hat']);
+  if (/[ğşı]/.test(t) || tr > de) return 'Turkish';
+  if (/[ßä]/.test(t) || de > 0) return 'German'; // not ö/ü: Turkish has them too
+  return 'English';
 }
 
 async function rewrite(env: Env, question: string, history: Msg[]): Promise<string> {
@@ -214,14 +239,27 @@ async function openrouterOnce(env: Env, model: string, messages: unknown[], maxT
       'http-referer': 'https://mertoshi.online',
       'x-title': 'Lundo (mertoshi.online)',
     },
-    body: JSON.stringify({
-      model,
-      messages,
-      max_tokens: maxTokens,
-      temperature: 0.2,
-      // Hidden reasoning would eat max_tokens and leave content empty.
-      reasoning: { enabled: false },
-    }),
+    body: JSON.stringify(
+      model === PAID_MODEL
+        ? {
+            // Paid, fast path: pin Cerebras. gpt-oss always reasons, so keep it
+            // short and leave headroom in max_tokens for the answer itself.
+            model,
+            messages,
+            max_tokens: maxTokens + 1000,
+            temperature: 0.2,
+            reasoning: { effort: 'low', exclude: true },
+            provider: { order: ['cerebras'], allow_fallbacks: false },
+          }
+        : {
+            model,
+            messages,
+            max_tokens: maxTokens,
+            temperature: 0.2,
+            // Hidden reasoning would eat max_tokens and leave content empty.
+            reasoning: { enabled: false },
+          },
+    ),
   });
   if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = (await res.json()) as { model?: string; choices?: { message?: { content?: string } }[] };
