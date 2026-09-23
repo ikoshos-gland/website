@@ -337,7 +337,8 @@ async function ingest(request: Request, env: Env): Promise<Response> {
   if (reset) {
     const old = await env.DB.prepare('SELECT id FROM chunks').all<{ id: string }>();
     const oldIds = old.results.map((r) => r.id);
-    for (let i = 0; i < oldIds.length; i += 500) await env.VECTORIZE.deleteByIds(oldIds.slice(i, i + 500));
+    // Vectorize accepts at most 100 ids per delete.
+    for (let i = 0; i < oldIds.length; i += 100) await env.VECTORIZE.deleteByIds(oldIds.slice(i, i + 100));
     await env.DB.batch([env.DB.prepare('DELETE FROM chunks'), env.DB.prepare('DELETE FROM chunks_fts')]);
   }
   if (!chunks?.length) return json({ ok: true, inserted: 0 });

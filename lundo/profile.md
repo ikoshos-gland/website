@@ -8,7 +8,7 @@ Contact: fatih.mertkoca2@gmail.com · website mertoshi.online · GitHub github.c
 
 B.Sc. Molecular Biotechnology, Turkish-German University (Türkisch-Deutsche Universität), Beykoz, Istanbul. Graduated June 2026, GPA 3.14/4.0. Teaching language German.
 
-Bachelor thesis (written in German): "Lichtmikroskopische Konnektomik jenseits der Beugungsgrenze" (light-microscopic connectomics beyond the diffraction limit): expansion microscopy and AI-assisted segmentation of neural networks. It compares two automated neuron-segmentation approaches, Flood-Filling Networks (FFN) and Local Shape Descriptors (AcRLSD), on the public LICONN expansion-microscopy dataset. Advisors: Prof. Dr. Atay Vural and Assist. Prof. Dr. Betül Uluca. The AcRLSD result can be explored in 3D on the site at /thesis/viewer (Neuroglancer).
+Bachelor thesis (written in German): "Lichtmikroskopische Konnektomik jenseits der Beugungsgrenze" (light-microscopic connectomics beyond the diffraction limit): expansion microscopy and AI-assisted segmentation of neural networks. It compares two automated neuron-segmentation approaches, Flood-Filling Networks (FFN) and Local Shape Descriptors (AcRLSD), on the public LICONN expansion-microscopy dataset. Advisors: Prof. Dr. Atay Vural and Assist. Prof. Dr. Betül Uluca (in Turkish: Dr. Öğr. Üyesi Betül Uluca; she is not an associate professor). The AcRLSD result can be explored in 3D on the site at /thesis/viewer (Neuroglancer).
 
 # Research experience
 

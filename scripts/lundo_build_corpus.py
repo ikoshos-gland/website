@@ -8,12 +8,14 @@ Sources
   blog      content/blog/*.mdx                   only versions that are live
                                                  (not draft, not comingSoon)
   thesis    the bachelor thesis PDF (German)     --thesis path
+  chapter   the Springer book chapter PDF        --chapter path
 
 Each chunk is ~1200 characters, split on headings/paragraphs, and carries its
 document title and section so retrieval sees context ("contextual chunks").
 
 Usage:
     python scripts/lundo_build_corpus.py --thesis C:/Users/pc/Downloads/Mert_Koca_Thesispdf.pdf
+        --chapter C:/Users/pc/Downloads/978-3-032-03370-3_21.pdf
     python scripts/lundo_ingest.py            # push to the Worker
 """
 from __future__ import annotations
@@ -204,11 +206,49 @@ def thesis_chunks(pdf: Path) -> list[dict]:
     return chunks
 
 
+# ---------------------------------------------------------------- book chapter
+
+def chapter_chunks(pdf: Path) -> list[dict]:
+    """Springer chapter PDF: split on the PDF outline's section titles, stop at References."""
+    import fitz  # PyMuPDF
+
+    doc = fitz.open(pdf)
+    titles = {t for level, t, _ in doc.get_toc() if level == 2}
+    blocks: list[str] = []      # "## Title" or a run of body lines
+    para: list[str] = []
+    started = done = False
+    for page in doc:
+        for s in page.get_text().replace("\xad\n", "").splitlines():
+            s = re.sub(r"[\x00-\x1f]", "", s).strip()   # headings carry a \x07 marker
+            if s.startswith("Abstract"):
+                started = True
+            if not started or not s or re.fullmatch(r"\d{3}", s):   # header, page numbers
+                continue
+            if s == "References":
+                done = True
+                break
+            if s in titles:
+                if para:
+                    blocks.append(" ".join(para))
+                    para = []
+                blocks.append(f"## {s}")
+            else:
+                para.append(s)
+        if done:
+            break
+    if para:
+        blocks.append(" ".join(para))
+    title = "Book chapter (2025): Molecular Crowding by Computational Approaches (Coskuner-Weber, Koca, Uversky)"
+    return from_markdown("chapter-crowding", title, "https://doi.org/10.1007/978-3-032-03370-3_21", "en",
+                         "\n\n".join(blocks))
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--thesis", type=Path, help="thesis PDF (optional)")
+    ap.add_argument("--chapter", type=Path, help="Springer book chapter PDF (optional)")
     ap.add_argument("--out", type=Path, default=ROOT / "lundo" / "chunks.jsonl")
     args = ap.parse_args()
 
@@ -220,6 +260,8 @@ def main() -> None:
     chunks += blog_chunks()
     if args.thesis:
         chunks += thesis_chunks(args.thesis)
+    if args.chapter:
+        chunks += chapter_chunks(args.chapter)
 
     ids = [c["id"] for c in chunks]
     assert len(ids) == len(set(ids)), "duplicate chunk ids"
