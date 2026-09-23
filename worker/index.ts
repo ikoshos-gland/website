@@ -3,8 +3,8 @@
 // backend, so hooks/useRagChat.ts is unchanged.
 //
 // Pipeline per question:
-//   1. rewrite  : small LLM turns (history + question) into a standalone English
-//                 search query (handles follow-ups and TR/DE questions)
+//   1. rewrite  : for follow-ups only, a small LLM turns (history + question)
+//                 into a standalone English search query
 //   2. retrieve : hybrid = dense (bge-m3 -> Vectorize) + keyword (D1 FTS5 BM25),
 //                 fused with reciprocal rank fusion
 //   3. rerank   : bge-reranker-base cross-encoder, blended with the fused rank
@@ -38,12 +38,23 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 const EMBED_MODEL = '@cf/baai/bge-m3';
 const RERANK_MODEL = '@cf/baai/bge-reranker-base';
+// Tried in order; a model that errors or returns empty content falls through
+// to the next. (qwen3.8 on the free tier dropped Turkish letters like ğ/ç.)
+// Spread across providers: free models get rate-limited upstream one at a time.
+// `openrouter/free` is OpenRouter's router to whatever free model is available.
 const ANSWER_MODELS = [
-  'qwen/qwen3.8-27b:free',
-  'google/gemma-4-31b-it:free',
   'nvidia/nemotron-3-super-120b-a12b:free',
+  'google/gemma-4-31b-it:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'qwen/qwen3.8-27b:free',
+  'openrouter/free',
 ];
-const REWRITE_MODELS = ['google/gemma-4-26b-a4b-it:free', 'qwen/qwen3.8-27b:free'];
+const REWRITE_MODELS = [
+  'nvidia/nemotron-3.5-lightning:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'nvidia/nemotron-3-super-120b-a12b:free',
+  'openrouter/free',
+];
 const TOP_K = 7;
 
 const json = (data: unknown, status = 200) =>
@@ -123,7 +134,8 @@ You answer questions about Mert: his research (expansion microscopy, connectomic
 
 Rules:
 - Use ONLY the PROFILE and the numbered SOURCES below. If they do not contain the answer, say you don't know and suggest contacting Mert. Never invent facts, numbers, dates or publications.
-- Cite the sources you use inline as [1], [2]. The profile needs no citation.
+- The PROFILE is the authority on what Mert himself did. The thesis and blog SOURCES also describe other researchers' work (literature, methods in general); never present that as Mert's own work unless the source says he did it.
+- Cite the sources you use inline as [1], [2]. Do not cite the profile.
 - Reply in the language of the user's last message (English, Turkish or German). Refer to Mert in the third person.
 - Be concise and concrete; explain technical terms briefly for non-experts.
 
@@ -138,18 +150,29 @@ ${context || '(no matching sources)'}`;
     ...history.map((m) => ({ role: m.role, content: m.content.slice(0, 2000) })),
     { role: 'user', content: question },
   ];
-  const text = await openrouter(env, ANSWER_MODELS, messages, 900);
+  const raw = await openrouter(env, ANSWER_MODELS, messages, 900);
+  // Some models write 【3】 or cite the profile; normalise to [3] and drop the rest.
+  const text = raw
+    .replace(/【\s*(\d+)\s*】/g, '[$1]')
+    .replace(/\s*【[^】]*】/g, '')
+    .replace(/\s*\[(?:profile|PROFILE|profil|Profil)\]/g, '');
 
-  const cited = new Set([...text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]) - 1));
+  // [2] and grouped forms like [1, 3] or [1][2]
+  const cited = new Set(
+    [...text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((m) => m[1].split(',').map((n) => Number(n) - 1)),
+  );
   const used = chunks.filter((_, i) => cited.has(i));
   return {
     answer: text,
-    citations: (used.length ? used : chunks.slice(0, 3)).map(toCitation),
+    citations: used.map(toCitation),
     searchQuery,
   };
 }
 
 async function rewrite(env: Env, question: string, history: Msg[]): Promise<string> {
+  // First questions go straight to search (bge-m3 is multilingual); only
+  // follow-ups need an LLM to resolve "it", "that project" and so on.
+  if (!history.length) return question;
   const convo = history.map((m) => `${m.role}: ${m.content.slice(0, 500)}`).join('\n');
   const prompt = `Rewrite the user's last question as ONE standalone English search query for a knowledge base about Mert Koca (expansion microscopy, connectomics, thesis, blog, CV). Resolve pronouns using the conversation. Output only the query.
 
@@ -161,12 +184,28 @@ Last question: ${question}`;
     const q = await openrouter(env, REWRITE_MODELS, [{ role: 'user', content: prompt }], 80);
     const clean = q.split('\n')[0].replace(/^["'\s]+|["'\s]+$/g, '');
     return clean.length > 3 ? clean.slice(0, 300) : question;
-  } catch {
+  } catch (e) {
+    console.warn('rewrite failed', String(e));
     return question;
   }
 }
 
 async function openrouter(env: Env, models: string[], messages: unknown[], maxTokens: number): Promise<string> {
+  let last: unknown = null;
+  for (const model of models) {
+    try {
+      const text = await openrouterOnce(env, model, messages, maxTokens);
+      if (text) return text;
+      last = `${model}: empty content`;
+    } catch (e) {
+      last = e;
+    }
+    console.warn('openrouter fallthrough', String(last));
+  }
+  throw new Error(`All models failed: ${String(last)}`);
+}
+
+async function openrouterOnce(env: Env, model: string, messages: unknown[], maxTokens: number): Promise<string> {
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -176,15 +215,17 @@ async function openrouter(env: Env, models: string[], messages: unknown[], maxTo
       'x-title': 'Lundo (mertoshi.online)',
     },
     body: JSON.stringify({
-      models,
+      model,
       messages,
       max_tokens: maxTokens,
       temperature: 0.2,
-      reasoning: { exclude: true },
+      // Hidden reasoning would eat max_tokens and leave content empty.
+      reasoning: { enabled: false },
     }),
   });
   if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const data = (await res.json()) as { model?: string; choices?: { message?: { content?: string } }[] };
+  console.log('openrouter', data.model);
   const text = data.choices?.[0]?.message?.content ?? '';
   return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
