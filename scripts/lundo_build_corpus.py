@@ -112,6 +112,25 @@ def mdx_to_text(body: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", body)
 
 
+def blog_index() -> list[dict]:
+    """One pinned chunk listing every live post with its date, newest first, so
+    "what is his latest post?" works (retrieval can't sort by date)."""
+    posts: dict[str, dict] = {}
+    for path in sorted((ROOT / "content" / "blog").glob("*.mdx")):
+        meta, _ = frontmatter(path.read_text(encoding="utf-8"))
+        if meta.get("draft") == "true" or meta.get("comingSoon") == "true":
+            continue
+        name = re.sub(r"\.(en|tr|de)$", "", path.stem)
+        slug = re.sub(r"^\d+[-_]", "", name).lower()
+        p = posts.setdefault(slug, {"date": meta.get("date", ""), "titles": [], "excerpt": ""})
+        p["titles"].append(meta.get("title", slug))
+        p["excerpt"] = p["excerpt"] or meta.get("excerpt", "")
+    lines = [f"- {p['date']}: {' / '.join(p['titles'])} (/blog/{slug}). {p['excerpt']}".strip()
+             for slug, p in sorted(posts.items(), key=lambda kv: kv[1]["date"], reverse=True)]
+    text = "Published blog posts on mertoshi.online, newest first:\n" + "\n".join(lines)
+    return [make("posts", "Blog post list", "", "/blog", "en", text, 0)]
+
+
 def blog_chunks() -> list[dict]:
     out = []
     for path in sorted((ROOT / "content" / "blog").glob("*.mdx")):
@@ -257,6 +276,7 @@ def main() -> None:
                             (ROOT / "lundo" / "profile.md").read_text(encoding="utf-8"))
     chunks += from_markdown("pubs", "Publications", "", "en",
                             (ROOT / "lundo" / "publications.md").read_text(encoding="utf-8"))
+    chunks += blog_index()
     chunks += blog_chunks()
     if args.thesis:
         chunks += thesis_chunks(args.thesis)

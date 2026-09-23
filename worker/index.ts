@@ -23,6 +23,7 @@ interface Env {
   CHAT_LIMIT?: RateLimit;
   OPENROUTER_API_KEY: string;
   ADMIN_TOKEN: string;
+  TAVILY_API_KEY?: string;
 }
 
 interface Chunk {
@@ -124,22 +125,30 @@ export default {
 // ---------------------------------------------------------------- answering
 
 async function answer(env: Env, question: string, history: Msg[]) {
-  const searchQuery = await rewrite(env, question, history);
-  const [{ chunks }, profile] = await Promise.all([
+  const web = needsWeb(question) && !!env.TAVILY_API_KEY;
+  const searchQuery = await rewrite(env, question, history, web);
+  const [{ chunks }, profile, webResults] = await Promise.all([
     retrieve(env, searchQuery, question),
-    env.DB.prepare("SELECT text FROM chunks WHERE doc = 'profile' ORDER BY id").all<{ text: string }>(),
+    env.DB.prepare("SELECT text FROM chunks WHERE doc IN ('profile', 'posts') ORDER BY doc, id").all<{ text: string }>(),
+    web ? tavily(env, searchQuery) : Promise.resolve([] as Link[]),
   ]);
 
   const profileText = profile.results.map((r) => r.text).join('\n\n');
-  const context = chunks
-    .map((c, i) => `[${i + 1}] ${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.text}`)
-    .join('\n\n---\n\n');
+  // Web results continue the numbering after the knowledge-base chunks.
+  const context = [
+    ...chunks.map((c, i) => `[${i + 1}] ${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.text}`),
+    ...webResults.map((w, j) => `[${chunks.length + j + 1}] Web: ${w.title} (${w.url})\n${w.content}`),
+  ].join('\n\n---\n\n');
 
   const lang = detectLanguage(question);
+  const webRule = webResults.length
+    ? `- This question is about recent developments: SOURCES marked "Web" are fresh web search results. Use them for news and the state of the field. Anything about Mert himself still comes only from the PROFILE and his own sources.\n`
+    : '';
   const system = `You are Lundo, the assistant on Mert Koca's personal website (mertoshi.online).
-You answer questions about Mert: his research (expansion microscopy, connectomics, neuron segmentation), his thesis, publications, blog posts, projects and background.
+You answer questions about Mert: his research (expansion microscopy, connectomics, neuron segmentation), his thesis, publications, blog posts, projects and background, and questions about those research fields.
 
 Rules:
+${webRule}
 - Use ONLY the PROFILE and the numbered SOURCES below. The PROFILE is a full, reliable source: answer directly from it (datasets, numbers, dates, people) without needing a numbered source. If neither contains the answer, say you don't know and suggest contacting Mert. Never invent facts, numbers, dates or publications.
 - The PROFILE is the authority on what Mert himself did. The thesis and blog SOURCES also describe other researchers' work (literature, methods in general); never present that as Mert's own work unless the source says he did it. When asked what Mert used, did or achieved, list only what the PROFILE states, and describe other methods from the sources only as background ("his thesis also reviews ...").
 - Cite the sources you use inline as [1], [2]. Do not cite the profile.
@@ -171,11 +180,41 @@ ${context || '(no matching sources)'}`;
     [...text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((m) => m[1].split(',').map((n) => Number(n) - 1)),
   );
   const used = chunks.filter((_, i) => cited.has(i));
+  const usedWeb = webResults.filter((_, j) => cited.has(chunks.length + j));
   return {
     answer: text,
-    citations: used.map(toCitation),
-    searchQuery,
+    citations: [...used.map(toCitation), ...usedWeb],
+    searchQuery: web ? `${searchQuery} (+ web)` : searchQuery,
   };
+}
+
+type Link = { title: string; content: string; url: string };
+
+// Tavily web search (free dev tier, 1000 searches/month) with the English query
+// from rewrite(); searching the raw Turkish text returned unrelated companies.
+async function tavily(env: Env, query: string): Promise<Link[]> {
+  try {
+    const res = await fetch('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.TAVILY_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query, max_results: 5, search_depth: 'basic', topic: 'general' }),
+    });
+    if (!res.ok) throw new Error(`Tavily ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const data = (await res.json()) as { results?: { title: string; url: string; content: string }[] };
+    return (data.results ?? []).map((r) => ({ title: r.title, url: r.url, content: r.content.slice(0, 800) }));
+  } catch (e) {
+    console.warn('web search failed', String(e));
+    return [];
+  }
+}
+
+// Web search only for questions about news or the current state of the field.
+// Phrases, not single words: "son blog yazısı" is about the site, "son
+// gelişmeler" is not.
+function needsWeb(text: string): boolean {
+  const t = text.toLowerCase();
+  return /\b20(2[5-9]|3\d)\b/.test(t) ||
+    /(son gelişme|son durum|son haber|güncel|yeni gelişme|haberler|en yeni|latest (news|development|advance|research|paper)|recent (advance|development|news|paper|progress)|state of the art|news about|neueste|aktuelle? (entwicklung|forschung|stand)|neuigkeiten)/.test(t);
 }
 
 // Cheap heuristic for the three site languages; models follow an explicit
@@ -194,12 +233,16 @@ function detectLanguage(text: string): 'Turkish' | 'German' | 'English' {
   return 'English';
 }
 
-async function rewrite(env: Env, question: string, history: Msg[]): Promise<string> {
+async function rewrite(env: Env, question: string, history: Msg[], web = false): Promise<string> {
   // First questions go straight to search (bge-m3 is multilingual); only
-  // follow-ups need an LLM to resolve "it", "that project" and so on.
-  if (!history.length) return question;
+  // follow-ups need an LLM to resolve "it", "that project" and so on, and web
+  // searches need an English query.
+  if (!history.length && !web) return question;
   const convo = history.map((m) => `${m.role}: ${m.content.slice(0, 500)}`).join('\n');
-  const prompt = `Rewrite the user's last question as ONE standalone English search query for a knowledge base about Mert Koca (expansion microscopy, connectomics, thesis, blog, CV). Resolve pronouns using the conversation. Output only the query.
+  const target = web
+    ? 'a web search engine (about the research topic itself, e.g. "connectomics advances 2026", not about Mert)'
+    : 'a knowledge base about Mert Koca (expansion microscopy, connectomics, thesis, blog, CV)';
+  const prompt = `Rewrite the user's last question as ONE standalone English search query for ${target}. Resolve pronouns using the conversation. Output only the query.
 
 Conversation:
 ${convo || '(none)'}
@@ -290,7 +333,7 @@ async function retrieve(env: Env, searchQuery: string, original: string) {
 
   const ids = candidates.map(([id]) => id);
   const rows = await env.DB.prepare(
-    `SELECT * FROM chunks WHERE id IN (${ids.map(() => '?').join(',')}) AND doc != 'profile'`,
+    `SELECT * FROM chunks WHERE id IN (${ids.map(() => '?').join(',')}) AND doc NOT IN ('profile', 'posts')`,
   )
     .bind(...ids)
     .all<Chunk>();
