@@ -158,8 +158,8 @@ async function answer(env: Env, question: string, history: Msg[], models = ANSWE
 
   const lang = detectLanguage(question);
   const webRule = webResults.length
-    ? `- This question is about recent developments: SOURCES marked "Web" are fresh web search results. Use them for news and the state of the field, copying dates and numbers exactly as the source gives them. Anything about Mert himself still comes only from the PROFILE and his own sources.\n`
-    : '';
+    ? `- You searched the web for this question (Lundo has a web search tool): SOURCES marked "Web" are the fresh results. Never say you cannot search the web. Use them for news and the state of the field, copying dates and numbers exactly as the source gives them. Anything about Mert himself still comes only from the PROFILE and his own sources.\n`
+    : `- No web search was run for this question. Never say you cannot search the internet: if the sources do not cover a general or recent topic, say so and invite the user to ask again with "search the web" (Turkish: "internette ara").\n`;
   const system = `You are Lundo, the assistant on Mert Koca's personal website (mertoshi.online).
 You answer questions about Mert: his research (expansion microscopy, connectomics, neuron segmentation), his thesis, publications, blog posts, projects and background, and questions about those research fields.
 
@@ -236,7 +236,9 @@ async function tavily(env: Env, query: string): Promise<Link[]> {
 function needsWeb(text: string): boolean {
   const t = text.toLowerCase();
   return /\b20(2[5-9]|3\d)\b/.test(t) ||
-    /(son gelişme|son durum|son haber|güncel|yeni gelişme|haberler|en yeni|latest (news|development|advance|research|paper)|recent (advance|development|news|paper|progress)|state of the art|news about|neueste|aktuelle? (entwicklung|forschung|stand)|neuigkeiten)/.test(t);
+    /(son gelişme|son durum|son haber|güncel|yeni gelişme|haberler|en yeni|latest (news|development|advance|research|paper)|recent (advance|development|news|paper|progress)|state of the art|news about|neueste|aktuelle? (entwicklung|forschung|stand)|neuigkeiten)/.test(t) ||
+    // Explicit requests to search: "internette ara", "web'de araştır", "search the web", "google it", "im Internet suchen".
+    /(internet|web|online|google|çevrimiçi)\S*\s*(\S+\s+)?(ara|araş|bak|search|look|such|recherch)|(search|look up|google|suche|recherchiere)\s+(the\s+)?(web|internet|online|for)|\bgoogle(la|a)?\b/.test(t);
 }
 
 // Cheap heuristic for the three site languages; models follow an explicit
