@@ -24,6 +24,8 @@ import argparse
 import hashlib
 import json
 import re
+import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -262,12 +264,78 @@ def chapter_chunks(pdf: Path) -> list[dict]:
                          "\n\n".join(blocks))
 
 
+# ---------------------------------------------------------------- contextual retrieval
+
+CONTEXT_PROMPT = """Document: {title}
+Section: {section}
+
+Previous passage (for orientation only): {prev}
+
+PASSAGE:
+{text}
+
+Next passage (for orientation only): {next}
+
+Write, in English, 1-2 sentences that situate the PASSAGE within the document: what it covers and which part of the document it is. Then a line starting with "Keywords:" listing 6-10 key terms from the passage, each given in English, German and Turkish where they differ. Use only what the passage says. Output nothing else."""
+
+
+def contextualize(chunks: list[dict], workers: int = 6) -> None:
+    """Anthropic-style contextual retrieval: an LLM-written English context per chunk,
+    stored in `context` and used only for retrieval (embedding, BM25, rerank), never
+    shown to the answering model. Cached in lundo/context_cache.json by content hash,
+    so a rebuild only calls the model for new or changed chunks."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from lundo_eval import post  # admin /api/admin/complete; the OpenRouter key stays in the Worker
+    from lundo_ingest import admin_token
+
+    cache_path = ROOT / "lundo" / "context_cache.json"
+    cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    token = admin_token()
+
+    def key(c: dict) -> str:
+        return hashlib.sha1(f"{c['doc']}|{c['section']}|{c['text']}".encode()).hexdigest()
+
+    def job(i: int) -> tuple[str, str]:
+        c = chunks[i]
+        prev = chunks[i - 1]["text"][-600:] if i and chunks[i - 1]["doc"] == c["doc"] else "(start)"
+        nxt = chunks[i + 1]["text"][:300] if i + 1 < len(chunks) and chunks[i + 1]["doc"] == c["doc"] else "(end)"
+        msg = CONTEXT_PROMPT.format(title=c["title"], section=c["section"] or "-", prev=prev, text=c["text"], next=nxt)
+        for attempt in range(3):
+            try:
+                text = post("/api/admin/complete", {"models": ["openai/gpt-oss-120b", "deepseek/deepseek-v4.1-flash:nitro"],
+                                                    "max_tokens": 220, "messages": [{"role": "user", "content": msg}]},
+                            token, timeout=120)["text"].strip()
+                return key(c), text
+            except Exception as e:  # noqa: BLE001
+                err = e
+                time.sleep(2 * (attempt + 1))
+        print("context failed:", c["id"], err)
+        return key(c), ""
+
+    todo = [i for i, c in enumerate(chunks) if c["doc"] not in ("profile", "posts") and key(c) not in cache]
+    print(f"contextualizing {len(todo)} new chunks ({len(chunks) - len(todo)} cached or pinned)")
+    with ThreadPoolExecutor(workers) as ex:
+        for n, (k, text) in enumerate(ex.map(job, todo), 1):
+            if text:
+                cache[k] = text
+            if n % 25 == 0:
+                print(f"  {n}/{len(todo)}")
+                cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=0), encoding="utf-8")
+    cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=0), encoding="utf-8")
+    for c in chunks:
+        c["context"] = cache.get(key(c), "")
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--thesis", type=Path, help="thesis PDF (optional)")
     ap.add_argument("--chapter", type=Path, help="Springer book chapter PDF (optional)")
+    ap.add_argument("--contextualize", action="store_true",
+                    help="add an LLM-written retrieval context to every chunk (cached)")
     ap.add_argument("--out", type=Path, default=ROOT / "lundo" / "chunks.jsonl")
     args = ap.parse_args()
 
@@ -285,6 +353,8 @@ def main() -> None:
 
     ids = [c["id"] for c in chunks]
     assert len(ids) == len(set(ids)), "duplicate chunk ids"
+    if args.contextualize:
+        contextualize(chunks)
     args.out.write_text("\n".join(json.dumps(c, ensure_ascii=False) for c in chunks) + "\n", encoding="utf-8")
 
     by_doc: dict[str, int] = {}

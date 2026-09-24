@@ -3,8 +3,8 @@
 // backend, so hooks/useRagChat.ts is unchanged.
 //
 // Pipeline per question:
-//   1. rewrite  : for follow-ups only, a small LLM turns (history + question)
-//                 into a standalone English search query
+//   1. route    : one fast LLM call (gpt-oss on Cerebras) plans the turn: English
+//                 KB query, TR/DE/EN keywords, web yes/no + web query, answer language
 //   2. retrieve : hybrid = dense (bge-m3 -> Vectorize) + keyword (D1 FTS5 BM25),
 //                 fused with reciprocal rank fusion
 //   3. rerank   : bge-reranker-base cross-encoder, blended with the fused rank
@@ -34,6 +34,9 @@ interface Chunk {
   url: string;
   lang: string;
   text: string;
+  // LLM-written English situating sentence + TR/DE/EN keywords (contextual
+  // retrieval). Used for embedding, BM25 and rerank only, never shown to the answerer.
+  context?: string;
 }
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -60,14 +63,6 @@ const ANSWER_MODELS = [
   'qwen/qwen3.8-27b:free',
   'openrouter/free',
 ];
-const REWRITE_MODELS = [
-  PAID_MODEL,
-  'deepseek/deepseek-v4.1-flash:nitro',
-  'nvidia/nemotron-3.5-lightning:free',
-  'google/gemma-4-26b-a4b-it:free',
-  'nvidia/nemotron-3-super-120b-a12b:free',
-  'openrouter/free',
-];
 const TOP_K = 7;
 
 const json = (data: unknown, status = 200) =>
@@ -88,9 +83,19 @@ export default {
       if (url.pathname === '/api/admin/ingest' && request.method === 'POST') {
         return await ingest(request, env);
       }
+      // Admin-only raw completion, used offline by the eval judge and the
+      // contextual-retrieval builder so the OpenRouter key never leaves the Worker.
+      if (url.pathname === '/api/admin/complete' && request.method === 'POST') {
+        if (!env.ADMIN_TOKEN || request.headers.get('authorization') !== `Bearer ${env.ADMIN_TOKEN}`) {
+          return json({ error: 'Unauthorized' }, 401);
+        }
+        const b = (await request.json()) as { models: string[]; messages: unknown[]; max_tokens?: number };
+        return json({ text: await openrouter(env, b.models, b.messages, b.max_tokens ?? 400) });
+      }
       if (request.method !== 'POST') return json({ error: 'Not found' }, 404);
 
-      if (env.CHAT_LIMIT) {
+      const isAdmin = !!env.ADMIN_TOKEN && request.headers.get('authorization') === `Bearer ${env.ADMIN_TOKEN}`;
+      if (env.CHAT_LIMIT && !isAdmin) {
         const ip = request.headers.get('cf-connecting-ip') ?? 'anon';
         const { success } = await env.CHAT_LIMIT.limit({ key: ip });
         if (!success) {
@@ -108,7 +113,6 @@ export default {
         model?: string;
       };
       // Admin-only: force one answer model, for comparing models on the same questions.
-      const isAdmin = !!env.ADMIN_TOKEN && request.headers.get('authorization') === `Bearer ${env.ADMIN_TOKEN}`;
       const models = isAdmin && body.model ? [body.model] : ANSWER_MODELS;
       const question = (body.message ?? body.query ?? '').toString().slice(0, 2000).trim();
       if (!question) return json({ error: 'Empty message' }, 400);
@@ -128,7 +132,7 @@ export default {
           ],
         });
       }
-      return json({ answer: result.answer, citations: result.citations });
+      return json({ answer: result.answer, citations: result.citations, ...(isAdmin ? { debug: result.debug } : {}) });
     } catch (err) {
       console.error(err);
       return json({ error: 'Lundo is having trouble right now. Please try again.' }, 500);
@@ -139,14 +143,13 @@ export default {
 // ---------------------------------------------------------------- answering
 
 async function answer(env: Env, question: string, history: Msg[], models = ANSWER_MODELS) {
-  // A follow-up to a news question ("which of these ...?") needs the web too.
-  const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
-  const web = (needsWeb(question) || needsWeb(lastUser)) && !!env.TAVILY_API_KEY;
-  const searchQuery = await rewrite(env, question, history, web);
+  const plan = await route(env, question, history);
+  const web = plan.web && !!env.TAVILY_API_KEY;
+  const searchQuery = plan.kbQuery;
   const [{ chunks }, profile, webResults] = await Promise.all([
-    retrieve(env, searchQuery, question),
+    retrieve(env, searchQuery, question, plan.keywords),
     env.DB.prepare("SELECT text FROM chunks WHERE doc IN ('profile', 'posts') ORDER BY doc, id").all<{ text: string }>(),
-    web ? tavily(env, searchQuery) : Promise.resolve([] as Link[]),
+    web ? tavily(env, plan.webQuery) : Promise.resolve([] as Link[]),
   ]);
 
   const profileText = profile.results.map((r) => r.text).join('\n\n');
@@ -156,7 +159,7 @@ async function answer(env: Env, question: string, history: Msg[], models = ANSWE
     ...webResults.map((w, j) => `[${chunks.length + j + 1}] Web: ${w.title} (${w.url})\n${w.content}`),
   ].join('\n\n---\n\n');
 
-  const lang = detectLanguage(question);
+  const lang = plan.lang;
   const webRule = webResults.length
     ? `- You searched the web for this question (Lundo has a web search tool): SOURCES marked "Web" are the fresh results. Never say you cannot search the web. Use them for news and the state of the field, copying dates and numbers exactly as the source gives them. Anything about Mert himself still comes only from the PROFILE and his own sources.\n`
     : `- No web search was run for this question. Never say you cannot search the internet: if the sources do not cover a general or recent topic, say so and invite the user to ask again with "search the web" (Turkish: "internette ara").\n`;
@@ -201,6 +204,7 @@ ${context || '(no matching sources)'}`;
     answer: text,
     citations: [...used.map(toCitation), ...usedWeb],
     searchQuery: web ? `${searchQuery} (+ web)` : searchQuery,
+    debug: { ...plan, docs: chunks.map((c) => c.doc), webResults: webResults.length },
   };
 }
 
@@ -257,32 +261,57 @@ function detectLanguage(text: string): 'Turkish' | 'German' | 'English' {
   return 'English';
 }
 
-async function rewrite(env: Env, question: string, history: Msg[], web = false): Promise<string> {
-  // First questions go straight to search (bge-m3 is multilingual); only
-  // follow-ups need an LLM to resolve "it", "that project" and so on, and web
-  // searches need an English query.
-  if (!history.length && !web) return question;
-  const convo = history.map((m) => `${m.role}: ${m.content.slice(0, 500)}`).join('\n');
-  const target = web
-    ? 'a web search engine (about the research topic itself, e.g. "connectomics advances 2026", not about Mert)'
-    : 'a knowledge base about Mert Koca (expansion microscopy, connectomics, thesis, blog, CV)';
-  const today = new Date().toISOString().slice(0, 10);
-  const prompt = `Today is ${today}. Rewrite the user's last question as ONE standalone English search query for ${target}. Resolve pronouns using the conversation. For "latest" or "recent" questions use the current year. Output only the query, once.
+type Lang = 'Turkish' | 'German' | 'English';
+type Plan = { kbQuery: string; keywords: string; web: boolean; webQuery: string; lang: Lang; router: string };
 
-Conversation:
+const ROUTER_MODELS = ['openai/gpt-oss-120b', PAID_MODEL, 'deepseek/deepseek-v4.1-flash:nitro'];
+const LANGS: Record<string, Lang> = { tr: 'Turkish', de: 'German', en: 'English' };
+
+// One fast LLM call plans the whole turn: an English knowledge-base query,
+// multilingual keywords for BM25 (the corpus mixes German, Turkish and English),
+// whether to search the web and with what query, and the answer language.
+// Replaces the regex/word-list heuristics, which stay only as the fallback.
+async function route(env: Env, question: string, history: Msg[]): Promise<Plan> {
+  const convo = history.map((m) => `${m.role}: ${m.content.slice(0, 400)}`).join('\n');
+  const today = new Date().toISOString().slice(0, 10);
+  const prompt = `Today is ${today}. You route questions for Lundo, the assistant on Mert Koca's personal website. Its knowledge base holds Mert's profile/CV, his blog (expansion microscopy lab protocols, TRUBA/SLURM guide, connectomics intro, Gaussian processes, MDX guide), his German bachelor thesis (expansion microscopy, FFN vs LSD neuron segmentation) and his book chapter on molecular crowding.
+
+Conversation so far:
 ${convo || '(none)'}
 
-Last question: ${question}`;
+Last user message: ${question}
+
+Return ONLY this JSON:
+{"kb_query": "<standalone English search query for the knowledge base; resolve pronouns from the conversation>",
+ "keywords": "<6-12 key terms for keyword search, each in English, German AND Turkish where they differ>",
+ "web": <true|false>,
+ "web_query": "<English web search query with enough context to be unambiguous (e.g. 'FlyWire Drosophila connectome news 2026'), or empty>",
+ "lang": "<tr|de|en: language of the last user message>"}
+
+Set "web": true when the user asks to search the internet/web/online (in any language), asks about news, recent or current developments, events or anything time-sensitive, or follows up on such a question. Questions about Mert himself, his work, thesis, blog or chapter are answered from the knowledge base: "web": false.`;
   try {
-    const q = await openrouter(env, REWRITE_MODELS, [{ role: 'user', content: prompt }], 80);
-    let clean = q.split('\n')[0].replace(/^["'\s]+|["'\s]+$/g, '');
-    // gpt-oss sometimes emits the query twice back to back ("abcabc").
-    const half = clean.length / 2;
-    if (Number.isInteger(half) && clean.slice(0, half) === clean.slice(half)) clean = clean.slice(0, half);
-    return clean.length > 3 ? clean.slice(0, 300) : question;
+    const raw = await openrouter(env, ROUTER_MODELS, [{ role: 'user', content: prompt }], 250);
+    const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) as Record<string, unknown>;
+    const kbQuery = String(j.kb_query ?? '').trim() || question;
+    return {
+      kbQuery: kbQuery.slice(0, 300),
+      keywords: String(j.keywords ?? '').slice(0, 400),
+      web: j.web === true,
+      webQuery: (String(j.web_query ?? '').trim() || kbQuery).slice(0, 300),
+      lang: LANGS[String(j.lang ?? '').toLowerCase()] ?? detectLanguage(question),
+      router: 'llm',
+    };
   } catch (e) {
-    console.warn('rewrite failed', String(e));
-    return question;
+    console.warn('router failed, using heuristics', String(e));
+    const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+    return {
+      kbQuery: question,
+      keywords: '',
+      web: needsWeb(question) || needsWeb(lastUser),
+      webQuery: question,
+      lang: detectLanguage(question),
+      router: 'fallback',
+    };
   }
 }
 
@@ -342,13 +371,13 @@ async function openrouterOnce(env: Env, model: string, messages: unknown[], maxT
 
 // ---------------------------------------------------------------- retrieval
 
-async function retrieve(env: Env, searchQuery: string, original: string) {
+async function retrieve(env: Env, searchQuery: string, original: string, keywords = "") {
   const queries = searchQuery === original ? [searchQuery] : [searchQuery, original];
   const emb = (await env.AI.run(EMBED_MODEL, { text: queries })) as { data: number[][] };
 
   const [denseLists, sparse] = await Promise.all([
     Promise.all(emb.data.map((v) => env.VECTORIZE.query(v, { topK: 15 }))),
-    keywordSearch(env, `${searchQuery} ${original}`),
+    keywordSearch(env, `${searchQuery} ${keywords} ${original}`),
   ]);
 
   // Reciprocal rank fusion over every ranked list.
@@ -377,7 +406,10 @@ async function retrieve(env: Env, searchQuery: string, original: string) {
     // `query` is required by the model but missing from the generated types.
     const input = {
       query: searchQuery,
-      contexts: pool.map(([id]) => ({ text: `${byId.get(id)!.title}. ${byId.get(id)!.text}`.slice(0, 2000) })),
+      contexts: pool.map(([id]) => {
+        const c = byId.get(id)!;
+        return { text: `${c.title}. ${c.context ? `${c.context} ` : ''}${c.text}`.slice(0, 2400) };
+      }),
     } as Ai_Cf_Baai_Bge_Reranker_Base_Input;
     const rr = (await env.AI.run(RERANK_MODEL, input)) as { response?: { id: number; score: number }[] };
     rerank = new Map((rr.response ?? []).map((r) => [r.id, r.score]));
@@ -408,7 +440,7 @@ async function retrieve(env: Env, searchQuery: string, original: string) {
 }
 
 async function keywordSearch(env: Env, text: string): Promise<string[]> {
-  const terms = [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [])].slice(0, 24);
+  const terms = [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [])].slice(0, 40);
   if (!terms.length) return [];
   const match = terms.map((t) => `"${t}"`).join(' OR ');
   const rows = await env.DB.prepare(
@@ -435,37 +467,37 @@ async function ingest(request: Request, env: Env): Promise<Response> {
   }
   const { chunks, reset } = (await request.json()) as { chunks: Chunk[]; reset?: boolean };
 
-  await env.DB.batch([
-    env.DB.prepare(
-      'CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, doc TEXT, title TEXT, section TEXT, url TEXT, lang TEXT, text TEXT)',
-    ),
-    env.DB.prepare(
-      "CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(id UNINDEXED, title, section, text, tokenize='unicode61 remove_diacritics 2')",
-    ),
-  ]);
-
   if (reset) {
-    const old = await env.DB.prepare('SELECT id FROM chunks').all<{ id: string }>();
-    const oldIds = old.results.map((r) => r.id);
+    const old = await env.DB.prepare('SELECT id FROM chunks').all<{ id: string }>().catch(() => ({ results: [] }));
+    const oldIds = old.results.map((r) => (r as { id: string }).id);
     // Vectorize accepts at most 100 ids per delete.
     for (let i = 0; i < oldIds.length; i += 100) await env.VECTORIZE.deleteByIds(oldIds.slice(i, i + 100));
-    await env.DB.batch([env.DB.prepare('DELETE FROM chunks'), env.DB.prepare('DELETE FROM chunks_fts')]);
+    // Drop rather than empty, so schema changes (e.g. the context column) apply.
+    await env.DB.batch([env.DB.prepare('DROP TABLE IF EXISTS chunks'), env.DB.prepare('DROP TABLE IF EXISTS chunks_fts')]);
   }
+  await env.DB.batch([
+    env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, doc TEXT, title TEXT, section TEXT, url TEXT, lang TEXT, text TEXT, context TEXT)',
+    ),
+    env.DB.prepare(
+      "CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(id UNINDEXED, title, section, context, text, tokenize='unicode61 remove_diacritics 2')",
+    ),
+  ]);
   if (!chunks?.length) return json({ ok: true, inserted: 0 });
 
   const emb = (await env.AI.run(EMBED_MODEL, {
-    text: chunks.map((c) => `${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.text}`),
+    text: chunks.map((c) => `${c.title}${c.section ? ` > ${c.section}` : ''}\n${c.context ? `${c.context}\n` : ''}${c.text}`),
   })) as { data: number[][] };
 
   await env.VECTORIZE.upsert(chunks.map((c, i) => ({ id: c.id, values: emb.data[i], metadata: { doc: c.doc } })));
   await env.DB.batch(
     chunks.flatMap((c) => [
-      env.DB.prepare('INSERT OR REPLACE INTO chunks VALUES (?,?,?,?,?,?,?)').bind(
-        c.id, c.doc, c.title, c.section, c.url, c.lang, c.text,
+      env.DB.prepare('INSERT OR REPLACE INTO chunks VALUES (?,?,?,?,?,?,?,?)').bind(
+        c.id, c.doc, c.title, c.section, c.url, c.lang, c.text, c.context ?? '',
       ),
       env.DB.prepare('DELETE FROM chunks_fts WHERE id = ?').bind(c.id),
-      env.DB.prepare('INSERT INTO chunks_fts (id, title, section, text) VALUES (?,?,?,?)').bind(
-        c.id, c.title, c.section, c.text,
+      env.DB.prepare('INSERT INTO chunks_fts (id, title, section, context, text) VALUES (?,?,?,?,?)').bind(
+        c.id, c.title, c.section, c.context ?? '', c.text,
       ),
     ]),
   );

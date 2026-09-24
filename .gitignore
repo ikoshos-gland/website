@@ -63,3 +63,7 @@ public/ngdata/
 
 # Lundo corpus (regenerable, contains full thesis text)
 lundo/chunks.jsonl
+
+# Lundo eval outputs and LLM-written chunk contexts (regenerable; the repo is public)
+lundo/eval_results/
+lundo/context_cache.json
