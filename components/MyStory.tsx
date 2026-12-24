@@ -1,50 +1,73 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useContent } from '../i18n/LanguageContext';
+import StreamText from './StreamText';
+import './my-story.css';
+
+// Portraits are cropped, desaturated copies of freely licensed photos. The
+// credits below are required by those licenses: keep them if a photo stays.
+const HEROES = [
+  { key: 'peterson', focus: '64% 30%', by: 'Shane Balkowitsch', license: 'CC BY-SA 4.0', href: 'https://commons.wikimedia.org/wiki/File:A_Lifetime_of_Contemplation_with_Dr._Jordan_B._Peterson_Wet_Plate_Collodion.jpg' },
+  { key: 'goggins', focus: '42% 0%', by: 'Brandon Rogers, U.S. Navy', license: 'Public domain', href: 'https://commons.wikimedia.org/wiki/File:US_Navy_070723-N-6138R-001_U.S._Navy_SEAL,_Petty_Officer_1st_Class_David_Goggins_runs_135_miles_through_Death_Valley,_California_in_the_Kiehl%27s_Badwater_Ultra_Marathon.jpg' },
+  { key: 'sapolsky', focus: '50% 20%', by: 'Cmichel67', license: 'CC BY-SA 4.0', href: 'https://commons.wikimedia.org/wiki/File:Robert_Sapolsky_in_2023.jpg' },
+  { key: 'lipton', focus: '45% 20%', by: 'Cestyksobe', license: 'CC BY 3.0', href: 'https://commons.wikimedia.org/wiki/File:Bruce_Lipton.jpg' },
+] as const;
 
 const MyStory: React.FC = () => {
   const { myStory } = useContent();
+  const rowRef = useRef<HTMLUListElement>(null);
+  const [lit, setLit] = useState(false);
+
+  // The portraits come out of the dark once, when the row scrolls into view.
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setLit(true); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(row);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="py-12 sm:py-16 md:py-24 px-4 md:px-8 max-w-[1550px] mx-auto border-t border-[#23252B]">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 md:gap-24 items-center">
-
-        {/* Text Content */}
-        <div className="md:col-span-6 lg:col-span-5 order-2 md:order-1">
-          <span className="text-[10px] font-mono text-[#D6FF4F] block mb-4 sm:mb-6 border-b border-[#23252B] w-fit pb-1 tracking-widest">
-            {myStory.sectionLabel}
-          </span>
-          <h2 className="font-instrument italic text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-[#F5F5F5] mb-6 sm:mb-10 leading-none">
-            {myStory.heading}
-          </h2>
-          <div className="space-y-4 sm:space-y-6 md:space-y-8 text-[#A1A1A6] text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed font-light" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
-            <p>
-              {myStory.paras[0]}
-            </p>
-            <p>
-              {myStory.paras[1]}
-            </p>
-            <p>
-              {myStory.paras[2]}
-            </p>
-            <p>
-              {myStory.paras[3]}
-            </p>
-          </div>
-        </div>
-
-        {/* Image */}
-        <div className="md:col-span-6 lg:col-span-7 order-1 md:order-2 md:mt-20">
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#15171B] border border-[#23252B] rounded-lg md:rounded-sm">
-            <img
-              src="/img/mystory.webp"
-              alt={myStory.imageAlt}
-              loading="lazy"
-              className="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity duration-700"
-            />
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#0E0F11]/20 to-transparent pointer-events-none"></div>
-          </div>
+    <section id="story" className="story" aria-labelledby="story-title">
+      <div className="story-intro">
+        <img className="story-me" src="/img/mystory.webp" alt={myStory.imageAlt} width={1200} height={1200} loading="lazy" />
+        <div className="story-lead">
+          <h2 id="story-title">{myStory.heading}</h2>
+          <p data-axon-room="story-heroes"><StreamText text={myStory.paras[0]} /></p>
         </div>
       </div>
-    </div>
+
+      <ul id="story-heroes" ref={rowRef} className="story-heroes" data-lit={lit}>
+        {HEROES.map((h, i) => {
+          const c = myStory.heroes[h.key];
+          return (
+            <li key={h.key} style={{ '--i': i } as React.CSSProperties}>
+              <img src={`/img/heroes/${h.key}.webp`} alt={c.name} loading="lazy" style={{ objectPosition: h.focus }} />
+              <div className="story-hero-copy">
+                <h3>{c.name}</h3>
+                <p>{c.lesson}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="story-creed">
+        <p className="story-belief">{myStory.paras[1]}</p>
+        <p>{myStory.paras[2]}</p>
+      </div>
+
+      <p className="story-credits">
+        {myStory.photoCredits}{' '}
+        {HEROES.map((h, i) => (
+          <React.Fragment key={h.key}>
+            {i > 0 && ', '}
+            <a href={h.href} target="_blank" rel="noopener noreferrer">{h.by} ({h.license})</a>
+          </React.Fragment>
+        ))}
+      </p>
+    </section>
   );
 };
 

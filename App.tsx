@@ -3,13 +3,13 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Loader from './components/Loader';
 import CosmicNeuralBackground from './components/CosmicNeuralBackground';
+import AxonThread from './components/AxonThread';
 
 // Lazy load below-the-fold components for better initial load
-const Categories = lazy(() => import('./components/Categories'));
 const MyStory = lazy(() => import('./components/MyStory'));
 const FilterBar = lazy(() => import('./components/FilterBar'));
 const CaseStudies = lazy(() => import('./components/CaseStudies'));
-const Process = lazy(() => import('./components/Process'));
+const AskExM = lazy(() => import('./components/AskExM'));
 const Publications = lazy(() => import('./components/Philosophy'));
 const Testimonials = lazy(() => import('./components/Testimonials'));
 const Footer = lazy(() => import('./components/Footer'));
@@ -49,7 +49,7 @@ function App() {
 
       {/* Main content - mounted immediately but hidden until loading done */}
       <div
-        className="w-full min-h-screen bg-black relative overflow-hidden text-[#A1A1A6]"
+        className="w-full min-h-screen bg-black relative overflow-x-clip text-[#A1A1A6]"
         style={{
           opacity: isLoading ? 0 : 1,
           visibility: isLoading ? 'hidden' : 'visible',
@@ -61,12 +61,12 @@ function App() {
           <Hero />
           <div className="relative isolate bg-black">
             <CosmicNeuralBackground />
-            <div className="relative z-10">
+            <AxonThread />
+            <div className="relative z-10" data-axon-sections>
               <Suspense fallback={<div className="min-h-[200px]" />}>
-                <Categories />
                 <MyStory />
                 <Publications />
-                <Process />
+                <AskExM />
                 <FilterBar />
                 <CaseStudies />
                 <Testimonials />

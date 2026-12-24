@@ -11,65 +11,28 @@ export const de: ContentShape = {
   },
   hero: {
     tagline: 'Geist in der Maschine, Maschine im Geist',
-    bio: 'Student der Molekularen Biotechnologie und künftiger Neurowissenschaftler, der unerbittliche Disziplin mit grenzenloser Vorstellungskraft verbindet. Ich strebe danach, die Grenzen des Sichtbaren zu überschreiten – wissenschaftliche Präzision mit dem Blick eines Fotografen zu vereinen, um die verborgenen Wunder der neuronalen Welt ans Licht zu bringen.',
+    bio: 'Student der Molekularen Biotechnologie und künftiger Neurowissenschaftler, der unerbittliche Disziplin mit grenzenloser Vorstellungskraft verbindet. Ich strebe danach, die Grenzen des Sichtbaren zu überschreiten, wissenschaftliche Präzision mit dem Blick eines Fotografen zu vereinen, um die verborgenen Wunder der neuronalen Welt ans Licht zu bringen.',
+    sceneCredit: 'Drei echte Neuronen aus dem Gehirn einer Fruchtfliege, rekonstruiert von FlyWire. Berühre eines, um ein Signal hindurchzuschicken.',
   },
   loader: {
     loading: 'Wird geladen…',
     brainAlt: 'Gehirn wird geladen',
   },
-  categories: {
-    flipHint: 'Zum Umdrehen klicken',
-    keyAchievements: 'Wichtigste Erfolge',
-    tapToReturn: 'Tippen zum Zurückkehren',
-    sectionLabel: '01 — EXPERTISE',
-    heading: 'Mein Praktikum und meine Projekte',
-    allProjectsCta: 'Alle Projekte',
-    items: [
-      {
-        subtitle: 'TUSEB-PROJEKT',
-        title: '1,5 Jahre TUSEB-Stipendiat für eingebettetes maschinelles Lernen',
-        description: [
-          'Erstellung von Graphen, Diagrammen und weiteren Visualisierungen (Manim-Paket), um Ergebnisse der Datenanalyse mit Python zu vermitteln.',
-          'Arbeit mit LSTM + CNN, Random-Forest- und Gauß-Prozess-Modellen des maschinellen Lernens zur Interpretation unserer EMG-Daten.',
-          'Entwicklung eines Skripts zur Echtzeit-Signalinterpretation.',
-        ],
-      },
-      {
-        subtitle: 'Praktikumsprojekt',
-        title: 'Einjähriges Langzeitpraktikum am KUTTAM',
-        description: [
-          'KUTTAM: Forschungszentrum für Translationale Medizin der Koç University.',
-          'Erforschung von Expansionsmikroskopie-Techniken, um die Beugungsgrenze des Lichts zu überwinden.',
-          'Versuch, modernste Verfahren des maschinellen Lernens zur Gefäß- und Neuronensegmentierung zu integrieren, um das Gehirn am Computer mit Nanometer-Auflösung zu kartieren.',
-        ],
-      },
-      {
-        subtitle: 'NATIONALFINALIST',
-        title: 'Tez-Türk',
-        description: [
-          'Klassifizierung von EMG-Handgesten mit dem NinaPro-DB5-Datensatz.',
-          'Entwicklung eines MLP-Klassifikators zur Steuerung einer Handprothese.',
-        ],
-      },
-      {
-        subtitle: 'ITU-INKUBATOR-VIERTELFINALIST',
-        title: 'easyegitim',
-        description: [
-          'Entwicklung personalisierter LLM-Werkzeuge, um Studierende zu unterstützen und aktives Lernen zu fördern.',
-        ],
-      },
-    ],
-  },
   myStory: {
-    sectionLabel: '02 BIOGRAFIE',
     heading: 'Meine Geschichte',
     paras: [
       'Mein Name ist Mert Koca, und ich befinde mich auf einer Reise unermüdlicher Selbstverbesserung, inspiriert von außergewöhnlichen Denkern und Machern wie Jordan Peterson, David Goggins, Robert Sapolsky und Bruce Lipton. Jeder dieser Menschen hat neu geprägt, wie wir die Welt und unser Potenzial in ihr sehen.',
-      'Jordan Peterson lehrte die Kraft von Verantwortung und Sinn, David Goggins verkörperte unbeugsame mentale Härte und das Durchhalten trotz Schmerz, Robert Sapolsky drang tief in die Wissenschaft des menschlichen Verhaltens vor, während Bruce Lipton den tiefgreifenden Einfluss des Geistes auf die Biologie erforschte.',
       'Wie sie glaube ich an die grenzenlose Fähigkeit des menschlichen Geistes, zu wachsen, sich anzupassen und Herausforderungen zu überwinden.',
-      'Diese Website ist ein Spiegel dieser Philosophie – ein Raum für Wandlung, Lernen und das Streben, die beste Version unserer selbst zu werden.',
+      'Diese Website ist ein Spiegel dieser Philosophie, ein Raum für Wandlung, Lernen und das Streben, die beste Version unserer selbst zu werden.',
     ],
     imageAlt: 'Mert Koca mit einer Kamera in der Hand',
+    heroes: {
+      peterson: { name: 'Jordan Peterson', lesson: 'Lehrte mich die Kraft von Verantwortung und Sinn.' },
+      goggins: { name: 'David Goggins', lesson: 'Verkörpert unbeugsame mentale Härte und das Durchhalten trotz Schmerz.' },
+      sapolsky: { name: 'Robert Sapolsky', lesson: 'Dringt tief in die Wissenschaft des menschlichen Verhaltens vor.' },
+      lipton: { name: 'Bruce Lipton', lesson: 'Erforscht den tiefgreifenden Einfluss des Geistes auf die Biologie.' },
+    },
+    photoCredits: 'Porträts, zugeschnitten und entsättigt:',
   },
   filterBar: {
     tagline: 'Geschaffen unter dem eisernen Gesetz der Disziplin',
@@ -77,7 +40,7 @@ export const de: ContentShape = {
   },
   caseStudies: {
     topPick: 'Empfehlung',
-    sectionLabel: '03 — KUNST',
+    sectionLabel: 'KUNST',
     heading: 'Einige meiner Werke',
     verticalText: 'MEHR DAVON AUF MEINEM INSTAGRAM',
     viewGallery: 'Galerie ansehen',
@@ -91,7 +54,7 @@ export const de: ContentShape = {
     ],
   },
   publications: {
-    sectionLabel: '04 — PUBLIKATIONEN',
+    sectionLabel: 'PUBLIKATIONEN',
     heading: 'Publikationen',
     subheading: 'Meine veröffentlichten Artikel',
     items: [
@@ -111,29 +74,17 @@ export const de: ContentShape = {
       },
     ],
   },
-  process: {
-    sectionLabel: '05 — THESIS',
-    heading: 'ExM Based Connectomics',
-    steps: [
-      {
-        title: 'Strategie',
-        line1: 'Multiskalige Neuro-Entdeckung.',
-        line2: 'Digitalisierung des Gehirns und „Hochladen" neuronaler Strukturen auf einen Computer.',
-      },
-      {
-        title: 'Design',
-        line1: 'Einsatz der Expansionsmikroskopie, um die Beugungsgrenze des Lichts zu überwinden.',
-        line2: 'Verschmelzung mit modernsten Segmentierungs-Pipelines für die 3D-Gehirnmodellierung und die Erforschung neurologischer Erkrankungen.',
-      },
-      {
-        title: 'Entwicklung',
-        line1: 'Kombination agentischer KI, um eine durchgängige Pipeline zu schaffen.',
-        line2: 'Diese Technologie zugänglich und in anderen Laboren umsetzbar machen.',
-      },
-    ],
+  askexm: {
+    tagline: 'Agentic RAG über 1.512 Arbeiten',
+    body: 'Ein Forschungsagent, der seine Suche selbst plant. Er durchkämmt die gesamte Literatur zur Expansionsmikroskopie, verbindet Stichwort- und Vektorsuche, sortiert die Treffer neu, liest die Arbeiten und zitiert die Textstelle hinter seinen Aussagen.',
+    scan: 'Durchsuche 1.512 Arbeiten nach',
+    marked: '{n} markiert, {c} zitierte werden zum Graphen',
+    open: 'AskExM öffnen',
+    blog: 'Oder lies meine Texte im Blog',
+    note: 'Beta-Version, öffnet sich mit einem Zugangsschlüssel.',
   },
   testimonials: {
-    sectionLabel: '06 — ZITATE',
+    sectionLabel: 'ZITATE',
     items: [
       {
         quote: 'Der wahrhaftigste Wegweiser für alles auf der Welt – für die Zivilisation, für das Leben und für den Erfolg – ist die Wissenschaft und das Wissen. Einen anderen Wegweiser als Wissenschaft und Wissen zu suchen, ist Unwissenheit, Nachlässigkeit und Irrweg.',

@@ -160,12 +160,10 @@ export default defineConfig(({ mode }) => {
             // drags in Spline and vice versa. The 'vendor-3d' substring keeps it
             // out of the eager modulePreload list above — it loads only when a
             // NeuronViewer scrolls into view.
-            if (
-              norm.includes('/node_modules/three/') ||
-              norm.includes('/node_modules/@react-three/')
-            ) {
-              return 'vendor-3d-three';
-            }
+            // The home hero uses three.js alone, so the React bindings and drei
+            // helpers get their own chunk and never load with the front page.
+            if (norm.includes('/node_modules/three/')) return 'vendor-3d-three';
+            if (norm.includes('/node_modules/@react-three/')) return 'vendor-3d-fiber';
           }
         }
       }

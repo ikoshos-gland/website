@@ -1,0 +1,23 @@
+.axon-thread {
+    position: absolute;
+    inset: -85vh 0 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.axon-thread canvas {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+}
+
+/* Headings wait in the dark until the signal reaches their section. */
+[data-axon] h2 {
+    transition: opacity 1.1s ease;
+}
+
+[data-axon='dark'] h2 {
+    opacity: 0.22;
+}

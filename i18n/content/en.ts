@@ -13,65 +13,28 @@ export const en = {
   },
   hero: {
     tagline: 'Mind in the Machine, Machine in the Mind',
-    bio: "Molecular Biotechnology student and future neuroscientist, balancing relentless discipline with a boundless imagination. I strive to push the boundaries of the visible—merging scientific precision with a photographer's eye to illuminate the unseen wonders of the neural world.",
+    bio: "Molecular Biotechnology student and future neuroscientist, balancing relentless discipline with a boundless imagination. I strive to push the boundaries of the visible, merging scientific precision with a photographer's eye to illuminate the unseen wonders of the neural world.",
+    sceneCredit: 'Three real neurons from a fruit fly brain, reconstructed by FlyWire. Touch one to send a signal through it.',
   },
   loader: {
     loading: 'Loading...',
     brainAlt: 'Loading Brain',
   },
-  categories: {
-    flipHint: 'Click to flip',
-    keyAchievements: 'Key Achievements',
-    tapToReturn: 'Tap to return',
-    sectionLabel: '01 — EXPERTISE',
-    heading: 'My Internship and Projects',
-    allProjectsCta: 'All Projects',
-    items: [
-      {
-        subtitle: 'TUSEB PROJECT',
-        title: '1.5 Year Tuseb Embedded Machine Learning Scholar',
-        description: [
-          'Created graphs, charts and other visualizations (Manim package) to convey results of data analysis using python.',
-          'Worked with LSTM + CNN, Random Forest and Gaussian process machine learning models to interpret our EMG data.',
-          'Developed a real time signal interpretation script for real-time interpretation.',
-        ],
-      },
-      {
-        subtitle: 'Internship Project',
-        title: '1 Year Long-Internship in KUTTAM',
-        description: [
-          'KUTTAM: Koç University Research Center for Translational Medicine.',
-          'Studies Expansion Microscopy Techniques to surpass light diffraction limit.',
-          'Tries to integrate state of the art machine learning technique for vessel and neural segmentation to map the brain on computer at nanometer scale resolution.',
-        ],
-      },
-      {
-        subtitle: 'NATIONAL FINALIST',
-        title: 'Tez-Türk',
-        description: [
-          'Performed EMG gesture classification on the NinaPro DB5 dataset.',
-          'Built an MLP classifier to control a prosthetic hand.',
-        ],
-      },
-      {
-        subtitle: 'ITU INCUBATION QUARTERFINALIST',
-        title: 'easyegitim',
-        description: [
-          'Creating personalized LLM tools to assist students and improve active learning.',
-        ],
-      },
-    ],
-  },
   myStory: {
-    sectionLabel: '02 BIOGRAPHY',
     heading: 'My Story',
     paras: [
       "My name is Mert Koca, and I'm on a journey of relentless self-improvement, inspired by extraordinary thinkers and doers like Jordan Peterson, David Goggins, Robert Sapolsky, and Bruce Lipton. Each of these individuals has reshaped how we see the world and our potential within it.",
-      "Jordan Peterson taught the power of responsibility and meaning, David Goggins embodied unyielding mental toughness and pushing through pain, Robert Sapolsky delved into the deep science of human behavior while Bruce Lipton explored the mind's profound impact on biology.",
       'Like them, I believe in the limitless capacity of the human spirit to grow, adapt, and transcend challenges.',
       'This website is a reflection of that philosophy, a space for transformation, learning, and becoming the best version of ourselves.',
     ],
     imageAlt: 'Mert Koca holding a camera',
+    heroes: {
+      peterson: { name: 'Jordan Peterson', lesson: 'Taught me the power of responsibility and meaning.' },
+      goggins: { name: 'David Goggins', lesson: 'Embodies unyielding mental toughness and pushing through pain.' },
+      sapolsky: { name: 'Robert Sapolsky', lesson: 'Delves into the deep science of human behavior.' },
+      lipton: { name: 'Bruce Lipton', lesson: "Explores the mind's profound impact on biology." },
+    },
+    photoCredits: 'Portraits, cropped and desaturated:',
   },
   filterBar: {
     tagline: 'Crafted under the iron rule of discipline',
@@ -79,7 +42,7 @@ export const en = {
   },
   caseStudies: {
     topPick: 'Top Pick',
-    sectionLabel: '03 — ART',
+    sectionLabel: 'ART',
     heading: 'Some Of My Art',
     verticalText: 'CHECK MY INSTAGRAM FOR MORE',
     viewGallery: 'View Gallery',
@@ -93,7 +56,7 @@ export const en = {
     ],
   },
   publications: {
-    sectionLabel: '04 — PUBLICATIONS',
+    sectionLabel: 'PUBLICATIONS',
     heading: 'Publications',
     subheading: 'My Published Articles',
     items: [
@@ -113,29 +76,17 @@ export const en = {
       },
     ],
   },
-  process: {
-    sectionLabel: '05 — THESIS',
-    heading: 'ExM Based Connectomics',
-    steps: [
-      {
-        title: 'Strategy',
-        line1: 'Multi-scale neuro-discovery.',
-        line2: 'Digitalization of the brain and "uploading" neural structures to a computer.',
-      },
-      {
-        title: 'Design',
-        line1: 'Utilizing expansion microscopy to surpass light diffraction limit.',
-        line2: 'Merging with SOTA segmentation pipelines for 3D brain modeling and neurological disease research.',
-      },
-      {
-        title: 'Develop',
-        line1: 'Combining Agentic AI to create an end-to-end pipeline.',
-        line2: 'Making this technology accessible and implementable across other labs.',
-      },
-    ],
+  askexm: {
+    tagline: 'Agentic RAG over 1,512 papers',
+    body: 'A research agent that plans its own search. It sweeps the whole expansion microscopy literature, fuses keyword and vector retrieval, reranks what it finds, reads the papers and cites the passage behind its claims.',
+    scan: 'Scanning 1,512 papers for',
+    marked: '{n} papers marked, {c} cited ones become a graph',
+    open: 'Open AskExM',
+    blog: 'Or read what I write on the blog',
+    note: 'Beta version, opens with an access key.',
   },
   testimonials: {
-    sectionLabel: '06 — QUOTES',
+    sectionLabel: 'QUOTES',
     items: [
       {
         quote: 'The truest guide for everything in the world—for civilization, for life, and for success—is science and knowledge. Seeking a guide other than science and knowledge is ignorance, carelessness, and deviation.',

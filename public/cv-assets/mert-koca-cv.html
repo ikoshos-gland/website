@@ -402,7 +402,7 @@
     .section{margin-top:9px;}
     .entry{margin-bottom:6px;}
     ul.points li{margin-bottom:1px;line-height:1.36;}
-    .project{margin-bottom:6px;}
+    .project{margin-bottom:11px;}
     .stack-item{margin-bottom:5px;}
     .skills{gap:4px;}
     .summary{margin-top:9px;padding-top:8px;padding-bottom:8px;}
@@ -481,7 +481,6 @@
           <span class="tag">Flagship research</span>
           <ul class="points">
             <li>Applied <b>Expansion Microscopy (ExM)</b> protocols (ProExM, Magnify, single-shot 20&times; ExM) to overcome the optical diffraction limit, enabling nanoscale imaging of neural tissue on standard confocal microscopes.</li>
-            <li>Combined <b>immunofluorescence</b> (KIF13A, &beta;-tubulin) with <b>NHS-ester pan-protein staining</b> in expanded mouse brain tissue to visualize neurovascular interactions, toward nanoscale studies of neurodegenerative disease.</li>
             <li>Adapted and ran deep-learning <b>volume-segmentation pipelines</b> (Flood-Filling Networks, Local Shape Descriptors, U-Net variants) for neural and vascular structures, working toward computer-based 3D brain mapping.</li>
             <li>Customized the Flood-Filling Network pipeline for multi-GPU training on <b>TRUBA</b>, Turkey's national supercomputer (<a href="https://github.com/ikoshos-gland/liconn-ffn-truba">liconn-ffn-truba</a>), and trained an AcRLSD (Local Shape Descriptor) model on expanded brain tissue; results explorable in <a href="https://mertoshi.online/thesis/viewer">Neuroglancer</a>.</li>
           </ul>
@@ -539,6 +538,17 @@
     <!-- ============ PROJECTS ============ -->
     <section class="section">
       <div class="eyebrow"><h2>Selected Projects</h2></div>
+
+      <article class="project">
+        <div class="phead">
+          <span class="pname">AskExM</span>
+          <span class="psub">Agentic RAG research assistant for expansion microscopy (beta), askexm.mertoshi.online</span>
+        </div>
+        <ul class="points">
+          <li>Built a <b>tool-using LLM agent</b> that plans its own searches over about 1,500 papers: <b>hybrid retrieval</b> (BM25 + embeddings), cross-encoder reranking, full-text reading, passage-level citations.</li>
+          <li>Added a troubleshooting mode for failed experiments and an interactive citation map of the field.</li>
+        </ul>
+      </article>
 
       <article class="project">
         <div class="phead">

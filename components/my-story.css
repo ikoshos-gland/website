@@ -1,0 +1,195 @@
+.story {
+    max-width: 1550px;
+    margin: 0 auto;
+    padding: clamp(4rem, 12vh, 9rem) clamp(1.25rem, 3.4vw, 3.5rem) clamp(4rem, 10vh, 7rem);
+    color: #b9b7b4;
+}
+
+.story-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+}
+
+.story-me {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 58% 50%;
+}
+
+.story h2 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(3.5rem, 11.5vw, 13rem);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    color: #ece7dc;
+}
+
+.story-lead p {
+    max-width: 38rem;
+    margin-top: clamp(1.25rem, 3vh, 2.25rem);
+    font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+    line-height: 1.6;
+}
+
+.story-heroes {
+    display: flex;
+    gap: 6px;
+    height: clamp(30rem, 78vh, 46rem);
+    margin-top: clamp(3.5rem, 11vh, 8rem);
+}
+
+.story-heroes li {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    background: #050507;
+    transition: flex-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-heroes img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.05);
+    transition: filter 1.6s ease calc(var(--i) * 0.22s);
+}
+
+.story-heroes[data-lit='true'] img {
+    filter: brightness(0.92);
+}
+
+.story-hero-copy {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 7rem clamp(1rem, 1.6vw, 1.75rem) clamp(1.1rem, 1.7vw, 1.75rem);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 25%, rgba(0, 0, 0, 0.6) 62%, transparent);
+}
+
+.story-hero-copy h3 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(1.7rem, 2.3vw, 2.4rem);
+    line-height: 1.05;
+    color: #f0c07c;
+}
+
+.story-hero-copy p {
+    max-width: 22rem;
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #d5d2cb;
+}
+
+@media (hover: hover) and (min-width: 900px) {
+    .story-heroes li:hover {
+        flex-grow: 1.55;
+    }
+}
+
+.story-creed {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
+    margin-top: clamp(3.5rem, 11vh, 8rem);
+    line-height: 1.6;
+}
+
+.story-belief {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(1.9rem, 3.7vw, 3.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: #ece7dc;
+    text-wrap: balance;
+}
+
+.story-credits {
+    margin-top: clamp(2.5rem, 7vh, 5rem);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: #858893;
+}
+
+.story-credits a {
+    text-decoration: underline;
+    text-decoration-color: #4a4c55;
+    text-underline-offset: 3px;
+}
+
+.story-credits a:hover {
+    color: #ece7dc;
+}
+
+@media (max-width: 899px) {
+    .story-heroes {
+        flex-wrap: wrap;
+        height: auto;
+    }
+
+    .story-heroes li {
+        flex: 1 1 calc(50% - 3px);
+        aspect-ratio: 3 / 4;
+    }
+
+    .story-creed {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 599px) {
+    .story-intro {
+        grid-template-columns: 1fr;
+    }
+
+    .story-heroes li {
+        flex-basis: 100%;
+        aspect-ratio: 4 / 5;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .story-heroes li,
+    .story-heroes img {
+        transition: none;
+    }
+
+    .story-heroes img {
+        filter: brightness(0.92);
+    }
+}
+
+/* The paragraph streams in word by word (StreamText). */
+.stream > span {
+    position: relative;
+    opacity: 0;
+}
+
+.stream > .on {
+    opacity: 1;
+    transition: opacity 0.22s ease;
+}
+
+.stream > [data-last]::after {
+    content: '';
+    position: absolute;
+    left: calc(100% + 0.25em);
+    top: 0.12em;
+    width: 0.5em;
+    height: 1em;
+    background: #f0c07c;
+}
+
+.stream[data-done='true'] > [data-last]::after {
+    opacity: 0;
+    transition: opacity 0.8s ease 0.6s;
+}

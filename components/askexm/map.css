@@ -1,0 +1,38 @@
+.hr-c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hr-l{position:absolute;inset:0;pointer-events:none;opacity:0;overflow:hidden}
+.hr-e{position:absolute;left:0;top:0;width:172px;border:0;background:none;color:#eaf2f4;font:500 12px/1.3 'Adwaita Sans',Inter,system-ui,sans-serif;text-align:center;padding:0;pointer-events:auto;cursor:pointer;transition:opacity .2s;text-shadow:0 0 4px #03060a,0 0 8px #03060a,0 1px 2px #03060a}
+.hr-e b{display:block;font-size:13px;line-height:26px;height:26px;margin-bottom:11px;color:#05090d;text-shadow:none}
+.hr-e i{display:block;font-style:normal;color:#9fb2b8;font-size:11px}
+.hr-e:hover span,.hr-e:focus-visible span{text-decoration:underline}.hr-e:focus-visible{outline:2px solid var(--r);outline-offset:4px;border-radius:6px}
+.hr-k{width:auto;max-width:140px;color:#7fd3da;font-size:11.5px;font-weight:400;pointer-events:none;padding-top:23px}
+.hr-e.sol{opacity:.14}
+.hr-ip{position:absolute;max-width:260px;background:#0c151be8;border:1px solid #2a3b43;border-radius:6px;color:#eaf2f4;font:12.5px/1.4 'Adwaita Sans',Inter,system-ui,sans-serif;padding:6px 9px;pointer-events:none;z-index:3}
+.sik .hr-e:not(.ac) span,.sik .hr-e:not(.ac) i,.sik .hr-k:not(.ac){visibility:hidden}
+.sik .hr-e{pointer-events:none}.sik .hr-e b{pointer-events:auto;width:26px;margin:0 auto 4px}
+@media(max-width:760px){.hr-e{width:112px;font-size:10.5px}.hr-e b{margin-bottom:6px}}
+.hr-a{opacity:1}.hr-a span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:500 13px/1.2 'Adwaita Sans',Inter,system-ui,sans-serif;color:var(--r);text-shadow:0 0 5px #03060a,0 0 10px #03060a,0 0 2px #03060a}
+.hr-a .yan{border:0;background:#060b10a6;box-shadow:0 0 14px 6px #060b10a6;border-radius:14px;padding:5px 12px;cursor:pointer;pointer-events:auto;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:500 15px/1.2 'Adwaita Sans',Inter,system-ui,sans-serif;color:var(--r);text-shadow:0 0 5px #03060a,0 0 10px #03060a,0 0 2px #03060a;opacity:0;animation:yan var(--s) ease-in-out 1 both;will-change:opacity,transform}
+@keyframes yan{0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}28%{opacity:1;transform:translate(-50%,-50%)}58%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.07)}}
+@media(max-width:760px){.hr-a .yan{font-size:12.5px}}
+.hr-o{color:#b9c6ca}.hr-o b{color:#eaf2f4;font-size:16px}.hr-o span{font-style:italic;font-weight:400}
+
+/* a held title and the paper it points at */
+.hr-a .yan.tut,.hr-a .yan.bit{animation:none;opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}.hr-a .yan.tut{z-index:2}.hr-a .yan.bit{opacity:0;transition:opacity .5s;pointer-events:none;text-decoration:none}
+.hr-g{opacity:1;z-index:2}.hr-g[hidden],.hr-y[hidden]{display:none}.hr-g i{position:absolute;height:1px;transform-origin:0 0;background:linear-gradient(90deg,#0000 24px,var(--r));opacity:.8}
+.hr-g u{position:absolute;width:24px;height:24px;margin:-13px 0 0 -13px;border:1.5px solid var(--r);border-radius:50%;box-shadow:0 0 16px var(--r);animation:hrg 1.4s ease-in-out infinite}@keyframes hrg{50%{transform:scale(1.25)}}
+.hr-g p{position:absolute;margin:0;box-sizing:border-box;padding:9px 12px;background:#0c151bf2;border:1px solid #2a3b43;border-radius:10px;color:#eaf2f4;font:13px/1.4 'Adwaita Sans',Inter,system-ui,sans-serif}.hr-g b{display:block;font-weight:500}.hr-g span{display:block;margin-top:3px;color:#9fb2b8;font-size:12px}
+/* names of the founding protocols */
+.hr-a .kil{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:11px;padding:3px 9px;background:#060b10b8;box-shadow:0 0 12px 4px #060b10b8;white-space:nowrap;font:600 15px/1.2 'Adwaita Sans',Inter,system-ui,sans-serif;color:var(--r);pointer-events:auto;cursor:pointer;animation:kil 2.2s ease-in-out both}.hr-a .kil span{position:static;transform:none;margin-left:6px;font-size:12px;font-weight:400;color:#9fb2b8}
+.hr-a .kic{position:absolute;height:1px;transform-origin:0 0;background:#9fb2b880;animation:kil 2.2s ease-in-out both}@keyframes kil{0%{opacity:0}14%,68%{opacity:1}100%{opacity:0}}
+@media(max-width:760px){.hr-a .kil{font-size:12px;padding:2px 6px}.hr-a .kil span{font-size:10.5px}}
+/* year counter of the opening */
+.hr-y{inset:auto;opacity:1;padding:16px 24px;color:#9fb2b8;font:13px/1.4 'Adwaita Sans',Inter,system-ui,sans-serif;transition:opacity .6s}.hr-y.git{opacity:0}.hr-y b{display:block;color:#eaf2f4;font-size:30px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.hr-y{padding:6px 16px}.hr-y b{font-size:22px}}
+/* the trail of a question: topics, papers being read, papers cited */
+.hr-a .izt,.hr-a .izo{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:var(--r);animation:izg .5s ease-out;transition:opacity .45s}@keyframes izg{from{opacity:0}}
+.hr-a .izt{font:600 16px/1.2 'Adwaita Sans',Inter,system-ui,sans-serif;padding:3px 10px;border-radius:12px;background:#060b1099;box-shadow:0 0 14px 6px #060b1099}
+.hr-a .izo{border:0;border-radius:10px;padding:2px 8px;background:#0c151be0;font:500 12.5px/1.35 'Adwaita Sans',Inter,system-ui,sans-serif;cursor:pointer;pointer-events:auto;color:#cfdde1}.hr-a .izo.ci{color:#071014;background:var(--r);font-weight:600}.hr-a .izo:hover{text-decoration:underline}
+.hr-a .izc{position:absolute;height:1px;transform-origin:0 0;background:#9fb2b870;animation:izg .5s ease-out;transition:opacity .45s}.hr-a .git{opacity:0;pointer-events:none}
+.hr-a .izh{position:absolute;width:24px;height:24px;margin:-13px 0 0 -13px;border:1.5px solid var(--r);border-radius:50%;box-shadow:0 0 16px var(--r);animation:hrg 1.4s ease-in-out infinite}.hr-a .izh[hidden]{display:none}
+@media(max-width:760px){.hr-a .izt{font-size:13px;padding:2px 7px}.hr-a .izo{font-size:11px;padding:1px 6px}}
+@media(prefers-reduced-motion:reduce){.hr-a .izh,.hr-a .izt,.hr-a .izo,.hr-a .izc{animation:none}}

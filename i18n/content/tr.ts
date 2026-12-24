@@ -12,64 +12,27 @@ export const tr: ContentShape = {
   hero: {
     tagline: 'Makinedeki Zihin, Zihindeki Makine',
     bio: 'Moleküler Biyoteknoloji öğrencisi ve geleceğin nörobilimcisi; durmak bilmeyen disiplini sınırsız bir hayal gücüyle dengeliyorum. Görünenin sınırlarını zorlamaya çalışıyor, bilimsel hassasiyeti bir fotoğrafçının bakışıyla buluşturarak sinir dünyasının görünmeyen mucizelerini gün ışığına çıkarmayı amaçlıyorum.',
+    sceneCredit: 'Bir meyve sineği beyninden üç gerçek nöron, FlyWire rekonstrüksiyonu. Birine dokun, içinden bir sinyal geçsin.',
   },
   loader: {
     loading: 'Yükleniyor...',
     brainAlt: 'Beyin Yükleniyor',
   },
-  categories: {
-    flipHint: 'Çevirmek için tıkla',
-    keyAchievements: 'Öne Çıkan Başarılar',
-    tapToReturn: 'Geri dönmek için dokun',
-    sectionLabel: '01 — UZMANLIK',
-    heading: 'Stajım ve Projelerim',
-    allProjectsCta: 'Tüm Projeler',
-    items: [
-      {
-        subtitle: 'TUSEB PROJESİ',
-        title: '1,5 Yıllık TUSEB Gömülü Makine Öğrenmesi Bursiyeri',
-        description: [
-          'Python kullanarak veri analizi sonuçlarını aktarmak için grafikler, çizelgeler ve diğer görselleştirmeler (Manim paketi) oluşturdum.',
-          'EMG verilerimizi yorumlamak için LSTM + CNN, Random Forest ve Gaussian süreç makine öğrenmesi modelleriyle çalıştım.',
-          'Gerçek zamanlı yorumlama için bir sinyal yorumlama betiği geliştirdim.',
-        ],
-      },
-      {
-        subtitle: 'Staj Projesi',
-        title: 'KUTTAM\'da 1 Yıllık Uzun Dönem Staj',
-        description: [
-          'KUTTAM: Koç University Research Center for Translational Medicine (Koç Üniversitesi Translasyonel Tıp Araştırma Merkezi).',
-          'Işık kırınımı sınırını aşmak için Genişletme Mikroskopisi (Expansion Microscopy) tekniklerini araştırıyor.',
-          'Beyni bilgisayarda nanometre ölçekli çözünürlükte haritalamak amacıyla damar ve sinir segmentasyonu için son teknoloji makine öğrenmesi tekniklerini entegre etmeye çalışıyor.',
-        ],
-      },
-      {
-        subtitle: 'ULUSAL FİNALİST',
-        title: 'Tez-Türk',
-        description: [
-          'NinaPro DB5 veri seti üzerinde EMG hareket sınıflandırması gerçekleştirdim.',
-          'Protez el kontrolü için bir MLP sınıflandırıcısı geliştirdim.',
-        ],
-      },
-      {
-        subtitle: 'İTÜ KULUÇKA ÇEYREK FİNALİSTİ',
-        title: 'easyegitim',
-        description: [
-          'Öğrencilere yardımcı olmak ve aktif öğrenmeyi geliştirmek için kişiselleştirilmiş LLM araçları oluşturuyorum.',
-        ],
-      },
-    ],
-  },
   myStory: {
-    sectionLabel: '02 BIYOGRAFİ',
     heading: 'Hikâyem',
     paras: [
       'Adım Mert Koca ve Jordan Peterson, David Goggins, Robert Sapolsky ve Bruce Lipton gibi olağanüstü düşünür ve eylem insanlarından ilham alarak durmak bilmeyen bir kişisel gelişim yolculuğundayım. Bu isimlerin her biri, dünyayı ve onun içindeki potansiyelimizi görme biçimimizi yeniden şekillendirdi.',
-      'Jordan Peterson sorumluluğun ve anlamın gücünü öğretti, David Goggins boyun eğmeyen zihinsel dayanıklılığı ve acının içinden geçip gitmeyi temsil etti, Robert Sapolsky insan davranışının derin bilimine daldı, Bruce Lipton ise zihnin biyoloji üzerindeki derin etkisini araştırdı.',
       'Onlar gibi ben de insan ruhunun büyümek, uyum sağlamak ve zorlukların üstesinden gelmek için sınırsız bir kapasiteye sahip olduğuna inanıyorum.',
       'Bu web sitesi, o felsefenin bir yansıması; bir dönüşüm, öğrenme ve kendimizin en iyi versiyonu olma alanı.',
     ],
     imageAlt: 'Mert Koca elinde bir kamera tutarken',
+    heroes: {
+      peterson: { name: 'Jordan Peterson', lesson: 'Sorumluluğun ve anlamın gücünü öğretti.' },
+      goggins: { name: 'David Goggins', lesson: 'Boyun eğmeyen zihinsel dayanıklılığın ve acının içinden geçip gitmenin simgesi.' },
+      sapolsky: { name: 'Robert Sapolsky', lesson: 'İnsan davranışının derin bilimine dalıyor.' },
+      lipton: { name: 'Bruce Lipton', lesson: 'Zihnin biyoloji üzerindeki derin etkisini araştırıyor.' },
+    },
+    photoCredits: 'Portreler, kırpılmış ve siyah beyaza çevrilmiş:',
   },
   filterBar: {
     tagline: 'Disiplinin demir kuralı altında işlendi',
@@ -77,7 +40,7 @@ export const tr: ContentShape = {
   },
   caseStudies: {
     topPick: 'Öne Çıkan',
-    sectionLabel: '03 — SANAT',
+    sectionLabel: 'SANAT',
     heading: 'Sanatımdan Bazıları',
     verticalText: 'DAHA FAZLASI İÇİN INSTAGRAM\'IMA GÖZ AT',
     viewGallery: 'Galeriyi Gör',
@@ -91,7 +54,7 @@ export const tr: ContentShape = {
     ],
   },
   publications: {
-    sectionLabel: '04 — YAYINLAR',
+    sectionLabel: 'YAYINLAR',
     heading: 'Yayınlar',
     subheading: 'Yayımlanan Makalelerim',
     items: [
@@ -111,29 +74,17 @@ export const tr: ContentShape = {
       },
     ],
   },
-  process: {
-    sectionLabel: '05 — THESIS',
-    heading: 'ExM Based Connectomics',
-    steps: [
-      {
-        title: 'Strateji',
-        line1: 'Çok ölçekli nöro-keşif.',
-        line2: 'Beynin dijitalleştirilmesi ve sinir yapılarının bilgisayara "yüklenmesi".',
-      },
-      {
-        title: 'Tasarım',
-        line1: 'Işık kırınımı sınırını aşmak için genişletme mikroskopisinden yararlanma.',
-        line2: '3B beyin modellemesi ve nörolojik hastalık araştırması için son teknoloji segmentasyon hatlarıyla birleştirme.',
-      },
-      {
-        title: 'Geliştir',
-        line1: 'Uçtan uca bir hat oluşturmak için Agentic AI\'yı bir araya getirme.',
-        line2: 'Bu teknolojiyi diğer laboratuvarlarda erişilebilir ve uygulanabilir hâle getirme.',
-      },
-    ],
+  askexm: {
+    tagline: '1.512 makale üzerinde agentic RAG',
+    body: 'Aramasını kendi planlayan bir araştırma ajanı. Bütün genişletme mikroskopisi literatürünü tarıyor, kelime ve vektör aramasını birleştiriyor, bulduklarını yeniden sıralıyor, makaleleri okuyor ve iddialarının dayandığı pasajı gösteriyor.',
+    scan: '1.512 makale taranıyor:',
+    marked: '{n} makale işaretlendi, {c} kaynak grafik oldu',
+    open: 'AskExM\'i aç',
+    blog: 'Ya da blogdaki yazılarımı oku',
+    note: 'Beta sürüm, erişim anahtarıyla açılır.',
   },
   testimonials: {
-    sectionLabel: '06 — ALINTILAR',
+    sectionLabel: 'ALINTILAR',
     items: [
       {
         quote: 'Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakikî mürşit ilimdir, fendir. İlim ve fennin haricinde mürşit aramak gaflettir, cehalettir, dalâlettir.',
