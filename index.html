@@ -12,10 +12,7 @@
 
   <!-- DNS prefetch for external resources -->
   <link rel="dns-prefetch" href="https://images.unsplash.com">
-  <link rel="preconnect" href="https://prod.spline.design" crossorigin>
-  <link rel="preload" as="image" href="/brain-loader.webp">
-  <!-- A real 32px icon. This used to point at brain-loader (1024x1024, 527KB),
-       so every page paid half a megabyte for its favicon. -->
+  <!-- A real 32px icon. Keep it small: every page loads it. -->
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
 
 
@@ -102,6 +99,11 @@
 
 <body class="bg-[#0E0F11] text-[#A1A1A6]">
   <div id="root" style="position: relative; z-index: 1;"></div>
+  <!-- The spark the opening scene grows from (components/Loader.tsx), there before any script. React replaces it. -->
+  <script>
+    if (location.pathname === '/') document.getElementById('root').innerHTML =
+      '<div style="position:fixed;inset:0;background:radial-gradient(circle at center,rgba(255,226,175,.9) 0,rgba(240,170,90,.22) 7px,rgba(240,150,70,0) 9vmin),#000"></div>';
+  </script>
   <script type="module" src="/index.tsx"></script>
 </body>
 

@@ -18,7 +18,6 @@ export const en = {
   },
   loader: {
     loading: 'Loading...',
-    brainAlt: 'Loading Brain',
   },
   myStory: {
     heading: 'My Story',

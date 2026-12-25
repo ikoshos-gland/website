@@ -1,0 +1,163 @@
+---
+title: Gaussian Processes, One Number at a Time
+date: 2026-09-19
+contentType: lesson
+tags: [Gaussian processes, machine learning, Bayesian inference, regression]
+excerpt: A Gaussian process is a probability distribution over functions. That sentence means nothing the first time you read it. Seven small steps, each with a figure you can play with, climb from one uncertain number up to full GP regression.
+cover: /img/case-2.webp
+draft: false
+---
+<DropCap>A</DropCap> Gaussian process is "a probability distribution over functions". The first time I read that sentence it told me nothing, and it is fine if it tells you nothing now. We will reach it in seven small steps, and the first step contains no functions at all. It contains one number.
+
+Every step has a figure you can play with and a question. Try to answer the question before you open the answer. Being wrong first is the fastest way I know to make an idea stick.
+
+One example runs through the whole post: tomorrow's temperature.
+
+## Step 1: One number you are not sure about
+
+You do not know what the temperature will be at noon tomorrow. You are not clueless either. You can say "around 20 degrees, give or take 2 or 3". A Gaussian (the bell curve) is exactly that sentence written in mathematics, and it needs only two numbers: $\mu$, the most likely value and the position of the peak, and $\sigma$, how unsure you are and the width of the peak.
+
+The curve is your belief. A sample drawn from it is one tomorrow that could actually happen.
+
+<GPBell />
+
+<Predict q="The forecast comes from a source you trust completely, so you are almost certain about tomorrow. Do you make σ larger or smaller? What do 20 fresh samples look like then?">
+
+Smaller. A small $\sigma$ means "I am sure", and the samples pile up around the mean. Keep this in your pocket. The famous uncertainty band at the end of this post is nothing more than this $\sigma$, evaluated at every point in time.
+
+</Predict>
+
+## Step 2: Two numbers and the bond between them
+
+Now take two numbers instead of one: the temperature at 12:00 and the temperature at 13:00. Each has its own bell curve (say $\mu = 20$ and $\sigma = 3$ for both). The new ingredient is that the two are not independent. If noon is hot, one hour later is very probably hot as well.
+
+A single number measures the strength of that bond: the correlation $\rho$, between $-1$ and $+1$. In the figure every gold dot is one possible tomorrow. Its horizontal position is the 12:00 temperature, its vertical position is the 13:00 temperature.
+
+<GPPair />
+
+<Predict q="Set ρ to 0.9. Someone tells you it was 26 degrees at 12:00, well above the mean. Follow the vertical line above 26 with your eyes. Is your guess for 13:00 still 20 give or take 3?">
+
+No. The mean moves up toward 26, and the uncertainty shrinks, because only a thin slice of the cloud sits above 26 and that slice is both high and narrow. What you just did in your head has a name: conditioning. The entire "learning" part of a Gaussian process is this and nothing else.
+
+</Predict>
+
+## Step 3: Conditioning is slicing the cloud
+
+Before the measurement your belief was the whole cloud. Once "12:00 was 26 degrees" arrives, only the thin slice of the cloud on that vertical line survives. Everything else has become impossible. The vertical spread of the surviving points is your new belief about 13:00.
+
+The good news is that the slice is again a bell curve, only shifted and narrower. For our two numbers the new mean and width are
+
+$$
+\mu' = 20 + \rho\,(x_{12} - 20), \qquad \sigma' = 3\sqrt{1 - \rho^2}
+$$
+
+With $\rho = 0.9$ and a measurement of 26 this gives $25.4 \pm 1.3$ instead of $20 \pm 3$. Notice that the narrow curve is also the tall one. The area under a probability curve always has to be 1, so whatever gets narrower must get taller.
+
+<GPSlice />
+
+<Predict q="Pull ρ to exactly 0 and drag the 12:00 measurement left and right. What happens to the teal curve? Does it shift, does it narrow?">
+
+Nothing happens at all. With $\rho = 0$ the second term of the mean formula dies completely and $\sqrt{1 - 0} = 1$ leaves the width untouched. Without correlation, knowing 12:00 carries no information about 13:00, so the belief stays at $20 \pm 3$.
+
+</Predict>
+
+## Step 4: The same numbers, a different picture
+
+So far every possible tomorrow was one dot: horizontal position for 12:00, vertical position for 13:00. That drawing is lovely for 2 numbers, turns 3D for 3 numbers, and cannot be drawn for 50. So we change the view while the information stays exactly the same.
+
+Put the time of day on the horizontal axis and the temperature on the vertical axis. A sample is no longer one dot. It is two dots and the line joining them. There is no new mathematics in this step. We are drawing the same two numbers in a second way.
+
+<GPLines />
+
+<Predict q="Press Draw 10, then pull ρ up to 0.95. Are the lines on the right mostly flat, or steep and crossing? And what about ρ = -0.95?">
+
+At $0.95$ they are nearly flat. If 12:00 is above the mean then 13:00 is above it too, both ends sit at the same height. At $-0.95$ one end is up while the other is down, so the lines cross like scissors. Correlation means "how much do the heights of two neighbouring points move together". That reading is about to pay off.
+
+</Predict>
+
+## Step 5: From two numbers to many, with one rule
+
+The beauty of the right-hand view is that nothing limits us to 2 times of day. We can place 5 moments between 08:00 and 20:00, or 13, or 61. All of them are drawn together from one big Gaussian. Instead of a 2-dimensional cloud it is now a 61-dimensional one. We cannot draw that cloud, but the mathematics has not changed.
+
+One problem: with 61 numbers every pair needs its own $\rho$, which is thousands of values. Instead of writing them by hand we set a rule: the closer two moments are in time, the higher their $\rho$. The cards above the figure show what the rule gives.
+
+<GPMany />
+
+<Predict q="These curves come out smooth, they do not zigzag. Suppose we break the rule and set ρ = 0 for every pair, so that no moment carries information about any other. What would a 61-point sample look like?">
+
+Noise. Every point would throw its own dice, and the result would be a jagged mess with no course to it (white noise). So the thing that turns a list of numbers into a curve is the rule itself. You can see it with your own eyes in the next figure.
+
+</Predict>
+
+<Pull>A Gaussian process is a Gaussian that hands you a whole curve on every roll of the dice.</Pull>
+
+## Step 6: The rule is called a kernel, and it has a knob
+
+The rule that says "give me the distance between two moments and I will tell you how strongly they are bound" is called a kernel, or covariance function. The most common one, and the one used here, is the RBF kernel:
+
+$$
+k(t, t') = \sigma^2 \exp\!\left(-\frac{(t - t')^2}{2\ell^2}\right)
+$$
+
+The $\sigma$ in it is the same $\sigma$ as in Step 1, the uncertainty at each single moment (3 degrees for us). The only new thing is $\ell$, the length scale. It decides over how many hours the bond fades away. On the left is the rule itself, on the right are curves drawn from it. The curves drift because every frame is a fresh, equally valid sample. Pull $\ell$ all the way down and you will meet the noise you just predicted.
+
+<GPKernel />
+
+<Predict q="You measure 26 degrees at 08:00 in the morning. For that measurement to influence your guess for 12:00 as much as possible, should ℓ be 0.5 hours or 4 hours?">
+
+4 hours. With $\ell = 4$ the correlation between 08:00 and 12:00 is still about $0.61$, so the measurement carries information all the way to noon. With $\ell = 0.5$ that bond is long gone and the 08:00 measurement says nothing about 12:00. In other words, $\ell$ answers the question "how far does one measurement carry".
+
+</Predict>
+
+## Step 7: Put it together, and this is GP regression
+
+You now hold two pieces. Step 3: measuring one number shifts and narrows the belief about the others. Steps 5 and 6: all points of the curve are one big Gaussian, tied together by the kernel. Combine them. Measure the temperature at a few moments and condition every other moment on those measurements. It is the slicing from Step 3, only in many dimensions instead of 2.
+
+Written for many points, the two formulas of Step 3 become
+
+$$
+\mu_* = m + K_{*o}\,K_{oo}^{-1}\,(y - m), \qquad \Sigma_* = K_{**} - K_{*o}\,K_{oo}^{-1}\,K_{o*}
+$$
+
+Here $o$ marks the measured moments and $*$ every moment you want to predict. Each $K$ is just the kernel evaluated for all pairs, $m$ is the prior mean (20) and $y$ holds the measured values. The solid line in the figure is $\mu_*$. The band is $\mu_* \pm 2\sigma_*$, where $\sigma_*$ comes from the diagonal of $\Sigma_*$.
+
+<GPRegression />
+
+<Predict q="Place 3 or 4 measurements in the morning only, between 08:00 and 12:00, and leave the evening empty. Around 18:00 to 20:00, where does the mean line go and how wide does the band get? Which earlier step does that remind you of?">
+
+Far from every measurement the mean returns to 20 and the band opens up to the full $20 \pm 6$ (that is $\pm 2\sigma$ with $\sigma = 3$). It is the $\rho = 0$ case of Step 3 again. The kernel has faded to zero over that distance, the measurements carry no information that far, and the belief falls back to what it was before any data arrived.
+
+</Predict>
+
+This picture is the signature of a Gaussian process. It gives you a prediction, and at every single point it also tells you how much that prediction can be trusted.
+
+## What is still missing
+
+Three things were left out on purpose, and each one is a small change to what you have already seen.
+
+- **Noisy measurements.** Here every measurement was exact, so every path had to pass through it. A real thermometer has error. Adding a noise variance to the diagonal of $K_{oo}$ lets the paths miss the measurements slightly, and the band no longer pinches all the way to zero.
+- **Learning the knobs.** We set $\ell$ and $\sigma$ by hand. In practice they are fitted to the data by maximising the marginal likelihood, which asks "under which knob settings would these measurements have been least surprising".
+- **Other kernels.** RBF curves are very smooth. Periodic kernels describe daily cycles, Matérn kernels describe rougher signals, and kernels can be added and multiplied to combine such assumptions.
+
+The whole of Step 7 also fits in a few lines of NumPy:
+
+```python
+import numpy as np
+
+def rbf(a, b, ell=2.0, sigma=3.0):
+    return sigma**2 * np.exp(-(a[:, None] - b[None, :])**2 / (2 * ell**2))
+
+t_obs = np.array([8.0, 10.0, 11.5])      # measured times
+y_obs = np.array([26.0, 23.0, 24.5])     # measured temperatures
+t_new = np.linspace(8, 20, 81)           # times to predict
+m = 20.0                                 # prior mean
+
+K_oo = rbf(t_obs, t_obs) + 1e-6 * np.eye(len(t_obs))
+K_so = rbf(t_new, t_obs)
+
+mean = m + K_so @ np.linalg.solve(K_oo, y_obs - m)
+cov = rbf(t_new, t_new) - K_so @ np.linalg.solve(K_oo, K_so.T)
+band = 2 * np.sqrt(np.clip(np.diag(cov), 0, None))
+```
+
+`mean` is the solid line and `mean ± band` is the shaded region. Everything else in the figure is drawing.

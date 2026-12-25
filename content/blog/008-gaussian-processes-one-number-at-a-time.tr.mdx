@@ -1,0 +1,163 @@
+---
+title: Gaussian Process'ler, Tek Bir Sayıdan Başlayarak
+date: 2026-09-19
+contentType: lesson
+tags: [Gaussian process, makine öğrenmesi, Bayesçi çıkarım, regresyon]
+excerpt: Gaussian process, fonksiyonlar üzerinde bir olasılık dağılımıdır. Bu cümle ilk okuyuşta hiçbir şey ifade etmez. Her birinde oynayabileceğin bir figür olan yedi küçük adımla, emin olmadığın tek bir sayıdan tam GP regresyonuna çıkıyoruz.
+cover: /img/case-2.webp
+draft: false
+---
+<DropCap>B</DropCap>ir Gaussian process (GP), "fonksiyonlar üzerinde bir olasılık dağılımı"dır. Bu cümleyi ilk okuduğumda bana hiçbir şey söylememişti, şu an sana bir şey söylemiyorsa da sorun yok. Oraya yedi küçük basamakla çıkacağız ve ilk basamakta fonksiyon falan yok. Sadece tek bir sayı var.
+
+Her adımda oynayabileceğin bir figür ve bir soru var. Cevabı açmadan önce soruyu kendin yanıtlamayı dene. Bir fikrin yerine oturmasının bildiğim en hızlı yolu, önce yanılmak.
+
+Bütün yazı boyunca tek bir örnek kullanacağız: yarının sıcaklığı.
+
+## Adım 1: Emin olmadığın tek bir sayı
+
+Yarın öğlen sıcaklığın kaç derece olacağını bilmiyorsun. Ama tamamen de cahil değilsin. "20 derece civarı olur, 2-3 derece de şaşabilir" diyebilirsin. Gaussian (çan eğrisi) tam olarak bu cümlenin matematikçesidir ve sadece iki sayıyla tarif edilir: en olası değer ve tepenin yeri olan $\mu$, ne kadar emin olmadığını ve tepenin genişliğini söyleyen $\sigma$.
+
+Eğrinin kendisi inancındır. Ondan çekilen her örnek ise gerçekten yaşanabilecek bir yarındır.
+
+<GPBell />
+
+<Predict q="Hava durumu tamamen güvendiğin bir kaynaktan geldi, yani yarından neredeyse eminsin. σ değerini büyütür müsün, küçültür müsün? O durumda çekilen 20 yeni örnek nasıl görünür?">
+
+Küçültürsün. Küçük $\sigma$ "eminim" demektir ve örnekler ortalamanın çevresine yığılır. Bunu cebinde tut. Yazının sonunda göreceğin o meşhur belirsizlik bandı, her zaman noktasında hesaplanmış bu $\sigma$'dan ibaret.
+
+</Predict>
+
+## Adım 2: İki sayı ve aralarındaki bağ
+
+Şimdi tek sayı yerine iki sayı olsun: saat 12:00 sıcaklığı ve saat 13:00 sıcaklığı. İkisinin de ayrı ayrı çan eğrisi var (ikisi için de $\mu = 20$ ve $\sigma = 3$ diyelim). Yeni olan şey, bu iki sayının birbirinden bağımsız olmaması. Öğlen sıcaksa, bir saat sonra da büyük ihtimalle sıcaktır.
+
+Bu bağın gücünü tek bir sayı ölçer: korelasyon $\rho$ (ro), $-1$ ile $+1$ arasında. Figürde her altın nokta bir olası yarın. Yatay konumu 12:00 sıcaklığı, dikey konumu 13:00 sıcaklığı.
+
+<GPPair />
+
+<Predict q="ρ değerini 0.9 yap. Biri sana 12:00 sıcaklığının 26 derece ölçüldüğünü söyledi, yani ortalamanın epey üstünde. 26 değerinin üzerindeki dikey hattı gözünle takip et. 13:00 için tahminin hâlâ 20 civarı, artı eksi 3 mü?">
+
+Hayır. Ortalama 26'ya doğru yukarı kayar, belirsizlik de azalır. Çünkü bulutun sadece ince bir dilimi 26'nın üzerinde durur ve o dilim hem yüksekte hem dardır. Az önce kafanda yaptığın şeyin bir adı var: koşullandırma (conditioning). Bir Gaussian process'in bütün "öğrenme" kısmı bundan ibaret, başka sihir yok.
+
+</Predict>
+
+## Adım 3: Koşullandırma, bulutu dilimlemektir
+
+Ölçüm gelmeden önce inancın bütün buluttu. "12:00 sıcaklığı 26 derece" bilgisi gelince, bulutun sadece o dikey hattın üzerine düşen ince dilimi hayatta kalır. Gerisi artık imkansızdır. Hayatta kalan noktaların dikey dağılımı, 13:00 için yeni inancındır.
+
+Güzel haber şu: bu dilim de yine bir çan eğrisi çıkar, sadece kaymış ve daralmıştır. Bizim iki sayımız için yeni ortalama ve genişlik şöyle:
+
+$$
+\mu' = 20 + \rho\,(x_{12} - 20), \qquad \sigma' = 3\sqrt{1 - \rho^2}
+$$
+
+$\rho = 0.9$ ve 26 derecelik ölçümle bu, $20 \pm 3$ yerine $25.4 \pm 1.3$ verir. Dar olan eğrinin aynı zamanda uzun olan eğri olduğuna dikkat et. Bir olasılık eğrisinin altındaki alan hep 1 kalmak zorundadır, bu yüzden daralan şey yükselir.
+
+<GPSlice />
+
+<Predict q="ρ değerini tam 0 yap ve 12:00 ölçümünü sağa sola sürükle. Turkuaz eğriye ne olur? Kayar mı, daralır mı?">
+
+Hiçbir şey olmaz. $\rho = 0$ iken ortalama formülündeki ikinci terim tamamen ölür, $\sqrt{1 - 0} = 1$ de genişliğe dokunmaz. Korelasyon yoksa 12:00'yi bilmek 13:00 hakkında hiçbir bilgi taşımaz, inanç $20 \pm 3$'te kalır.
+
+</Predict>
+
+## Adım 4: Aynı sayılar, başka bir resim
+
+Şimdiye kadar her olası yarın tek bir noktaydı: yatay konum 12:00, dikey konum 13:00. Bu çizim 2 sayıda güzeldir, 3 sayıda 3 boyutlu olur, 50 sayıda çizilemez. O yüzden bakışı değiştiriyoruz, bilgi ise aynen kalıyor.
+
+Yatay eksene saati, dikey eksene sıcaklığı koy. Artık bir örnek tek nokta değil. İki nokta ve onları birleştiren bir çizgi. Bu adımda yeni matematik yok. Aynı iki sayıyı ikinci bir şekilde çiziyoruz.
+
+<GPLines />
+
+<Predict q="10 örnek butonuna bas, sonra ρ değerini 0.95 yap. Sağdaki çizgilerin çoğu yataya yakın mı olur, yoksa dik ve birbirini kesen çizgiler mi? Peki ρ = -0.95 olunca?">
+
+$0.95$'te neredeyse yatay olurlar. 12:00 ortalamanın üstündeyse 13:00 da üstündedir, iki uç aynı yükseklikte kalır. $-0.95$'te biri yukarıdayken diğeri aşağıdadır, çizgiler makas gibi kesişir. Korelasyon, "komşu iki noktanın yüksekliği ne kadar birlikte hareket ediyor" demektir. Bu okuma birazdan işe yarayacak.
+
+</Predict>
+
+## Adım 5: İki sayıdan çok sayıya, tek bir kuralla
+
+Sağdaki bakışın güzelliği şu: artık 2 saatle sınırlı değiliz. 08:00 ile 20:00 arasına 5 an da koyabiliriz, 13 an da, 61 an da. Hepsi birlikte tek bir büyük Gaussian'dan çekilir. 2 boyutlu bulut yerine artık 61 boyutlu bir bulut var. O bulutu çizemeyiz ama matematik değişmedi.
+
+Tek sorun: 61 sayı varsa her çift için ayrı bir $\rho$ gerekir, yani binlerce değer. Bunları elle yazmak yerine bir kural koyuyoruz: iki an birbirine ne kadar yakınsa $\rho$ o kadar yüksek. Figürün üstündeki kartlar kuralın verdiği değerleri gösteriyor.
+
+<GPMany />
+
+<Predict q="Bu eğriler pürüzsüz çıkıyor, zikzak yapmıyor. Diyelim kuralı bozduk ve bütün çiftler için ρ = 0 dedik, yani hiçbir an diğeri hakkında bilgi taşımıyor. 61 noktalı bir örnek o zaman nasıl görünürdü?">
+
+Parazit gibi. Her nokta kendi zarını atardı ve ortaya bir seyir değil, kafasına göre zıplayan bir karmaşa çıkardı (white noise). Demek ki bir sayı listesini eğriye çeviren şey kuralın kendisi. Bunu bir sonraki figürde kendi gözünle göreceksin.
+
+</Predict>
+
+<Pull>Gaussian process, her zar atışında sana koca bir eğri veren bir Gaussian'dır.</Pull>
+
+## Adım 6: Kuralın adı kernel, ve bir ayar düğmesi var
+
+"İki an arasındaki mesafeyi ver, sana aralarındaki bağın gücünü söyleyeyim" diyen bu kurala kernel, ya da kovaryans fonksiyonu denir. En yaygın olanı ve burada kullandığımız RBF kernel:
+
+$$
+k(t, t') = \sigma^2 \exp\!\left(-\frac{(t - t')^2}{2\ell^2}\right)
+$$
+
+İçindeki $\sigma$, Adım 1'deki aynı $\sigma$, yani her tek andaki belirsizlik (bizde 3 derece). Yeni olan tek şey $\ell$, yani length scale (uzunluk ölçeği). Bağın kaç saatlik mesafede söndüğünü belirler. Solda kuralın kendisi, sağda o kuraldan çekilen eğriler var. Eğriler kıpırdıyor, çünkü her kare yeni ve aynı derecede geçerli bir örnek. $\ell$ sürgüsünü en sola çekersen az önce tahmin ettiğin parazitle karşılaşırsın.
+
+<GPKernel />
+
+<Predict q="Sabah 08:00'de sıcaklığı ölçtün ve 26 derece çıktı. Bu ölçümün 12:00 tahminini olabildiğince çok etkilemesi için ℓ 0.5 saat mi olmalı, 4 saat mi?">
+
+4 saat. $\ell = 4$ iken 08:00 ile 12:00 arasındaki korelasyon hâlâ $0.61$ civarındadır, yani ölçüm öğlene kadar bilgi taşır. $\ell = 0.5$ iken o bağ çoktan sönmüştür ve 08:00 ölçümü 12:00 hakkında hiçbir şey söylemez. Başka bir deyişle $\ell$, "bir ölçüm ne kadar uzağa bilgi taşır" sorusunun cevabıdır.
+
+</Predict>
+
+## Adım 7: Hepsini birleştir, GP regresyonu bu
+
+Elinde iki parça var. Adım 3: bir sayıyı ölçmek diğerlerine olan inancı kaydırır ve daraltır. Adım 5 ve 6: eğrinin bütün noktaları, kernel ile birbirine bağlanmış tek bir büyük Gaussian'dır. İkisini birleştir. Sıcaklığı birkaç anda ölç, geri kalan bütün anları bu ölçümlere koşullandır. Bu, Adım 3'teki dilimlemenin aynısı, sadece 2 yerine çok boyutta.
+
+Çok nokta için yazılınca Adım 3'teki iki formül şuna dönüşür:
+
+$$
+\mu_* = m + K_{*o}\,K_{oo}^{-1}\,(y - m), \qquad \Sigma_* = K_{**} - K_{*o}\,K_{oo}^{-1}\,K_{o*}
+$$
+
+Burada $o$ ölçülen anları, $*$ ise tahmin etmek istediğin bütün anları gösterir. Her $K$, kernelin bütün çiftler için hesaplanmış halidir, $m$ önsel ortalama (20), $y$ de ölçülen değerlerdir. Figürdeki düz çizgi $\mu_*$. Bant ise $\mu_* \pm 2\sigma_*$, buradaki $\sigma_*$ değeri $\Sigma_*$ matrisinin köşegeninden gelir.
+
+<GPRegression />
+
+<Predict q="Sadece sabaha, 08:00 ile 12:00 arasına 3-4 ölçüm koy ve akşam tarafını boş bırak. 18:00 ile 20:00 civarında ortalama çizgisi nereye gidiyor, bant ne kadar genişliyor? Bu sana önceki hangi adımı hatırlatıyor?">
+
+Bütün ölçümlerden uzakta ortalama 20'ye döner ve bant $20 \pm 6$'ya kadar açılır (yani $\sigma = 3$ için $\pm 2\sigma$). Bu, Adım 3'teki $\rho = 0$ durumunun ta kendisi. Kernel o mesafede sıfıra sönmüştür, ölçümler o kadar uzağa bilgi taşımaz ve inanç, hiç veri gelmeden önceki haline geri döner.
+
+</Predict>
+
+Bu resim Gaussian process'in alamet-i farikasıdır. Sana bir tahmin verir, ve her bir noktada o tahmine ne kadar güvenilebileceğini de söyler.
+
+## Hâlâ eksik olanlar
+
+Üç şeyi bilerek dışarıda bıraktım. Her biri, gördüklerinin üzerine küçük bir değişiklik.
+
+- **Gürültülü ölçümler.** Burada her ölçüm kesindi, bu yüzden her seyir tam üstünden geçmek zorundaydı. Gerçek bir termometrenin hatası vardır. $K_{oo}$ matrisinin köşegenine bir gürültü varyansı eklemek, seyirlerin ölçümleri hafifçe ıskalamasına izin verir ve bant artık tam sıfıra büzülmez.
+- **Düğmeleri öğrenmek.** $\ell$ ve $\sigma$ değerlerini elle seçtik. Pratikte bunlar, marginal likelihood en büyük yapılarak veriye uydurulur. Sorduğu soru şudur: "hangi düğme ayarında bu ölçümler en az şaşırtıcı olurdu".
+- **Başka kerneller.** RBF eğrileri çok pürüzsüzdür. Periyodik kerneller günlük döngüleri, Matérn kerneller daha pürüzlü sinyalleri tarif eder. Kerneller toplanıp çarpılarak bu varsayımlar birleştirilebilir.
+
+Adım 7'nin tamamı birkaç satır NumPy'a da sığar:
+
+```python
+import numpy as np
+
+def rbf(a, b, ell=2.0, sigma=3.0):
+    return sigma**2 * np.exp(-(a[:, None] - b[None, :])**2 / (2 * ell**2))
+
+t_obs = np.array([8.0, 10.0, 11.5])      # ölçüm saatleri
+y_obs = np.array([26.0, 23.0, 24.5])     # ölçülen sıcaklıklar
+t_new = np.linspace(8, 20, 81)           # tahmin edilecek saatler
+m = 20.0                                 # önsel ortalama
+
+K_oo = rbf(t_obs, t_obs) + 1e-6 * np.eye(len(t_obs))
+K_so = rbf(t_new, t_obs)
+
+mean = m + K_so @ np.linalg.solve(K_oo, y_obs - m)
+cov = rbf(t_new, t_new) - K_so @ np.linalg.solve(K_oo, K_so.T)
+band = 2 * np.sqrt(np.clip(np.diag(cov), 0, None))
+```
+
+`mean` düz çizgidir, `mean ± band` ise gölgeli bölge. Figürdeki geri kalan her şey çizimden ibaret.

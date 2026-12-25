@@ -1,4 +1,5 @@
 import React from 'react';
+import MagnifyWorkflow from './MagnifyWorkflow';
 import { useLang } from '../i18n/LanguageContext';
 import { GLOSSARY } from './glossary';
 import SlurmFlow from './SlurmFlow';
@@ -22,6 +23,7 @@ import ConnectomicsComparison from './ConnectomicsComparison';
 import VolumeLeap from './VolumeLeap';
 import NeuronViewer from './NeuronViewer';
 import NeuronCompare from './NeuronCompare';
+import { GPBell, GPPair, GPSlice, GPLines, GPMany, GPKernel, GPRegression, Predict } from './GaussianProcess';
 
 export const DropCap: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <span className="blg-dropcap">{children}</span>
@@ -73,6 +75,7 @@ export const Term: React.FC<{ k: string; children?: React.ReactNode }> = ({ k, c
 // Map passed to MDXProvider: lowercase tags are restyled, custom components are
 // made available to every post without an explicit import.
 export const mdxComponents = {
+  MagnifyWorkflow,
   h2: (props: any) => <h2 className="blg-sec" {...props} />,
   a: (props: any) => <a className="blg-link" {...props} />,
   DropCap,
@@ -102,4 +105,12 @@ export const mdxComponents = {
   VolumeLeap,
   NeuronViewer,
   NeuronCompare,
+  GPBell,
+  GPPair,
+  GPSlice,
+  GPLines,
+  GPMany,
+  GPKernel,
+  GPRegression,
+  Predict,
 };

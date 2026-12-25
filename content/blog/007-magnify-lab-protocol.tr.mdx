@@ -1,0 +1,264 @@
+---
+title: "Magnify: PFA beyin kesitleri için standart ve hızlı jelasyon protokolü"
+date: 2026-09-08
+contentType: lab
+tags: [Magnify, Genişleme Mikroskopisi, Laboratuvar Protokolü]
+excerpt: PFA ile sabitlenmiş beyin kesitleri için Magnify solüsyonları, hazırlama sırası, gece boyunca ve üç saatlik jelasyon seçenekleri, boyama ve kalite kontrolü.
+draft: false
+---
+
+Magnify, sabitlenmiş biyolojik örneği suyla şişebilen bir hidrojele bağlayıp fiziksel olarak büyüten bir genişleme mikroskopisi yöntemidir. Metakrolein, biyomoleküllerin jele bağlanmasına polimerleşme sırasında katılır. Böylece ayrı bir ankraj basamağına gerek kalmadan proteinler, nükleik asitler ve bazı lipid yapıları genişleme sonrasında işaretlenebilir. Bildirilen en yüksek doğrusal genişleme yaklaşık 11 kattır; bu değer her örnekte elde edilen sabit bir sonuç değildir. [Klimas ve ark., Nature Biotechnology, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/)
+
+Bu yazı **önceden PFA ile sabitlenmiş, 30–50 µm fare beyin kesitleri** için hazırlanmıştır. JoVE’nin standart gece jelasyonu ve üç saatlik hızlı jelasyon programı birlikte ele alınır. Boyama seçenekleri aynı beyin kesitinde protein immünboyaması, toplam protein ve lipid görüntülemesine yöneliktir. Metin laboratuvarda tarafımızca doğrulanmış bir SOP değil, literatürden hazırlanmış bir uygulama taslağıdır. Seçilen reçete, doku kalınlığı ve hedef antikor ilk denemede birlikte kaydedilmelidir.
+
+**Kaynak sürümü: 8 Eylül 2026; 11 sayfalık JoVE tam metni ve bağlantılı üç ek tabloyla yeniden denetlenmiştir.** Ana dayanaklar özgün makalenin yöntemleri, [Gallagher ve ark. JoVE uygulama protokolü](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy), [CMU protokol sayfası](https://magnify.mcs.cmu.edu/protocols/) ve [geliştirici SSS sayfasıdır](https://magnify.mcs.cmu.edu/faq/). Aktivasyon hacimleri JoVE’den alınmıştır; monomerin tartımla hazırlanması ve ölçeklemeler ayrıca hesaplanmış uyarlamalar olarak işaretlenmiştir. Kaynaklar arasındaki farklar yazının sonunda açıklanmıştır.
+
+## Deneyin akışı
+
+<MagnifyWorkflow />
+
+| Aşama | Ana beyin-kesiti akışı | Bir sonraki aşamaya geçiş |
+| --- | --- | --- |
+| Ön hazırlık | Stoklar, tamponlar, lam odacığı, örnek kaydı | Bütün reaktifler hazır |
+| İnfiltrasyon | 4 °C, 30 dakika | Örnek karışımla tamamen örtülü |
+| Standart jelasyon | 37 °C, gece boyunca | Tek parça jel |
+| Hızlı jelasyon seçeneği | 37 °C, 2 saat → 60 °C, 1 saat; ayrıntılar Bölüm 5B | JoVE §4.5’te verilen alternatif program |
+| Homojenizasyon | 80 °C, 8 saat; JoVE PFA beyin koşulu | Düzleşmiş, saydamlaşmış örnek; homojen genişleme kontrolü |
+| SDS uzaklaştırma | Oda sıcaklığında yıkamalar + 60 °C, 1 saat | Boyamaya uygun jel |
+| İmmünboyama | Primer gece boyunca; sekonder 3 saat; her ikisi 37 °C | Yıkamalar tamam |
+| Son genişleme | En az 3 su değişimi, her biri en az 10 dakika | Boyut dengelenmiş |
+
+Bu akış genellikle birkaç güne yayılır. Üç saat, yalnızca hızlı jelasyon programının süresidir; 30 dakikalık infiltrasyon, homojenizasyon, yıkama ve boyama buna dahil değildir. Lipid boyaması seçilirse süre uzar. Sekiz saatlik beyin koşulu JoVE §5.5’te doğrudan belirtilir. Kalın veya farklı sabitlenmiş örneğe yalnız takvime bakarak süre atamayın. [JoVE, işlem 3–6](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy)
+
+## Başlamadan önce
+
+Örneğin türünü, kalınlığını, fiksatifini, fiksasyon süresini, saklama ortamını ve hedeflerini kaydedin. Mümkünse genişleme öncesi aynı bölgelerin düşük büyütmeli görüntülerini alın. Jelasyondan önce işaretlenecek bir hedef varsa, boyanın daha sonraki ısı/deterjan işlemleriyle uyumunu ayrıca değerlendirin.
+
+Gerekli temel ekipman: hassas terazi, pH metre, uygun hacim aralıklı pipetler, soğuk blok/buz, 4 °C ortam, 37 °C nemli inkübasyon kabı, 60 ve 80 °C kontrollü inkübatör/ısı bloğu, nazik çalkalama, kaplamasız lamlar, kesitten kalın lamel parçalarından aralayıcılar, ince fırça, kesici, ısıya uygun kapaklı tüpler, geniş petri kapları ve cam tabanlı görüntüleme kabı. Jel büyüdükçe taşıma için ince ve esnek bir plastik destek gerekir. [JoVE, malzemeler ve jel taşıma](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy)
+
+Metakrolein yanıcı ve tehlikeli bir reaktiftir. İşlemleri kimyasal çeker ocakta, ürünün güvenlik bilgi formuna uygun eldiven, gözlük ve önlükle yapın. Akrilamid monomerleri ve PFA için kurumunuzun kimyasal atık düzenini kullanın. Sıcak tüpleri soğutmadan açmayın; tüpün sıcaklık ve dolum sınırlarına uyun. [Metakrolein 133035 güvenlik bilgi formu](https://www.sigmaaldrich.com/US/en/sds/aldrich/133035)
+
+## 1. Birimleri ve stokları hazırlayın
+
+**% w/v**, 100 mL son çözeltide gram; **% v/v**, 100 mL son çözeltide mL; **% w/w**, 100 g son karışımda gram demektir. JoVE §1.1.2, aktivasyon stoklarını **w/w** olarak tanımlar. Bu stokları hacimce yüzdeye dönüştürmeyin. “100 mL'ye tamamla”, bileşenleri 100 mL suya eklemek değildir.
+
+| Stok | Hazırlama hesabı | Kullanım |
+| --- | --- | --- |
+| 1× PBS, 100 mL | 10 mL 10× PBS; suyla 100 mL | Yıkama ve boyama |
+| %2 BIS w/v, 10 mL | 0.200 g BIS; suyla 10 mL | Monomer hazırlığı |
+| %0.5 4HT w/w, 10 g | 0.050 g 4HT + 9.950 g su | İnfiltrasyonda erken jelasyonu geciktirme |
+| %10 TEMED w/w, 10 g | 1.000 g TEMED + 9.000 g su | Aktivasyon |
+| %10 APS w/w, 1 g | 0.100 g APS + 0.900 g su | Kullanımdan hemen önce taze hazırlama |
+| 0.5 M EDTA, pH 8 | Derişimi/pH'ı belirtilmiş stok | Homojenizasyon |
+| 2 M Tris | Derişimi belirtilmiş stok | Aşağıdaki PDF-metin tampon sürümü |
+| Metakrolein | Seyreltilmemiş ticari reaktif | Saflık, inhibitör ve lot kaydı |
+
+APS, **amonyum persülfattır**. BIS ayrı N,N′-metilenbisakrilamiddir. JoVE stoklar için 1–2 mL alikot ve 4 °C'de üç aya kadar saklama bildirir; APS istisnadır ve taze hazırlanır. Ürünün kendi saklama talimatını da kontrol edin. [JoVE PDF s.2, §1.1](https://doi.org/10.3791/65338)
+
+## 2. Monomer karışımı ve PFA beyin aktivasyonu
+
+### 2A. Monomer: Tablo 1 hedef bileşimi
+
+JoVE'nin ek Tablo 1'i monomer çözeltisinde **DMAA %4, sodyum akrilat %34, akrilamid %10, BIS %0.01, ek NaCl %1 (tümü w/v) ve 1× PBS** verir. Tablo, ana metindeki stok/son derişim ayrımını netleştirir. Ancak basılı stok hacimleri toplandığında **10.098 mL** çıkarken toplam satırı **10 mL** yazar. Bu küçük fakat gerçek iç tutarsızlığı gizlememek gerekir. [JoVE Tablo 1](https://www.jove.com/files/ftp_upload/65338/Table1.xlsx)
+
+Aşağıdaki tarif, **Tablo 1'in hedef derişimlerinden hesaplanmış bir hazırlama uyarlamasıdır**; tablonun hacim sütununun birebir kopyası değildir. Aktivasyon öncesinde 10 mL monomer hazırlanır; aktivasyonun ek hacimleri Bölüm 2B'de ayrıca hesaba katılır.
+
+| Bileşen | 10 mL monomer için | Hedef |
+| --- | --- | --- |
+| DMAA | 0.400 g | %4 w/v |
+| Sodyum akrilat | 3.400 g | %34 w/v |
+| Akrilamid | 1.000 g | %10 w/v |
+| %2 BIS w/v | 50 µL | %0.01 w/v |
+| NaCl | 0.100 g | %1 w/v, PBS tuzuna ek |
+| 10× PBS | 1.000 mL | 1× PBS |
+| Su | **10.000 mL son hacme tamamla** | |
+
+1. Son hacmin altında suyla başlayın; PBS ve NaCl'yi ekleyin.
+2. Sodyum akrilatı ve akrilamidi kademeli çözün; çökelti/topak kalmadığını kontrol edin.
+3. BIS ve tartılmış DMAA'yı ekleyip homojenleştirin.
+4. Su ile **10 mL'ye tamamlayın**, soğutun. Henüz 4HT, metakrolein, TEMED veya APS eklemeyin.
+
+DMAA için JoVE Tablo 1'deki %4 w/v hedefi seçilmiştir; Nature yöntemlerindeki %4 v/v tanımından farklıdır. Sodyum akrilat lotu jel performansını etkileyebilir; çözünmeyen tortu ve başarısız blank jel durumunda kaliteyi değerlendirin. [CMU SSS](https://magnify.mcs.cmu.edu/faq/)
+
+### 2B. JoVE aktivasyonu: aynı sırayla ekleyin
+
+| Sıra | Bileşen | Bir kesit için kaynak hacmi | Beş kesitlik ölçekleme |
+| --- | --- | --- | --- |
+| 1 | Soğuk monomer çözeltisi | 200 µL | 1,000 µL |
+| 2 | %0.5 4HT w/w | 0.5 µL | 2.5 µL |
+| 3 | Seyreltilmemiş metakrolein, PFA seçimi | 0.2 µL | 1.0 µL |
+| 4 | %10 TEMED w/w | 2 µL | 10 µL |
+| 5, en son | Taze %10 APS w/w | 5 µL | 25 µL |
+| Toplam | | **207.7 µL** | **1,038.5 µL** |
+
+İlk sütun JoVE §4.2.1'in PFA dalıdır; beş kesit sütunu aritmetik ölçeklemedir. Küçük hacimleri pipetin kalibrasyon sınırı altında ölçmek yerine uygun büyüklükte parti hazırlayın; aktarım kayıpları için gerekiyorsa bütün bileşenleri aynı oranda artırın. APS'den sonra karıştırıp hemen örneğe uygulayın.
+
+**200 µL, son karışım hacmi değildir.** Kaynaktaki 1:400, 1:1,000, 1:100 ve 1:40 oranları başlangıç monomer hacmine göredir. Tablo 1'in monomer yüzdeleri aktivasyondan sonra yaklaşık 200/207.7 oranında seyrelir. w/w stokların µL olarak eklenmesi kaynak tarifidir; yoğunluk bilgisi olmadan son w/v yüzdelerini kesinleştirmeyin. Bu stok ve aktivasyon düzeni, Nature yöntemlerindeki son derişim tanımlarıyla birleştirilmemelidir. [JoVE PDF s.3, §4.2.1](https://doi.org/10.3791/65338)
+
+## 3. Homojenizasyon tamponu: kaynak sürümünü kaydedin
+
+**JoVE ana metni ile ek Tablo 2, Tris miktarında uyuşmuyor.** PDF §1.2, 100 mL'de 25 mL 2 M Tris, yani **500 mM** verir. Ek Tablo 2, 1.21 g Tris, yani yaklaşık **100 mM** verir. Aşağıdaki ana tarif açıkça **PDF-metin sürümüdür**; hangisinin yazarların düzeltilmiş tercihi olduğu doğrulanmış değildir. Yeni deney serisinde Tris sürümünü baştan seçip kaydedin; iki değeri eşdeğer saymayın. [JoVE PDF s.2, §1.2](https://doi.org/10.3791/65338), [JoVE Tablo 2](https://www.jove.com/files/ftp_upload/65338/Table2.xlsx)
+
+| Bileşen | 100 mL son hacim için | Son derişim |
+| --- | --- | --- |
+| Üre | 48.048 g | 8 M |
+| SDS | 1.00 g | %1 w/v |
+| 0.5 M EDTA, pH 8 | 5.00 mL | 25 mM |
+| 10× PBS | 20.00 mL | 2× |
+| 2 M Tris — PDF-metin sürümü | 25.00 mL | 500 mM |
+| Glisin | 0.750 g | Yaklaşık 100 mM |
+| Su | 100 mL'ye tamamla | |
+| pH | Oda sıcaklığında 8.0 | |
+
+Son hacmin altında suda bileşenleri çözün; köpürtmeden karıştırın. Oda sıcaklığında pH'ı ayarlayıp hacmi tamamlayın. Kaynak oda sıcaklığında saklamayı belirtir; kullanım öncesi pH ve çökeltiyi kontrol edin. **Örneğe uygulamadan önce tamponu 80 °C'ye ön ısıtın.** Tablo-2 sürümü seçilirse 25 mL 2 M Tris yerine 1.21 g Tris baz kullanılır ve yine pH 8/100 mL son hacim sağlanır; bu alternatif açıkça ayrı etiketlenmelidir.
+
+## 4. Yıkama, boyama ve saklama solüsyonları
+
+Bu bölümün hacimleri de belirtilen derişimlerden hesaplanmıştır. Deterjan yüzdelerinin birimlerini şişeye yazın. Özgün kaynak C12E10 için yalnız “%1” yazar; aşağıdaki tartım tarifi bu yazının **w/v çalışma tanımıdır**.
+
+| Solüsyon | 100 mL son hacim için hazırlama | Nerede kullanılır? |
+| --- | --- | --- |
+| %1 C12E10 / 1× PBS | 1.00 g C12E10 + 10 mL 10× PBS; suyla tamamla | SDS uzaklaştırma |
+| %0.1 Triton X-100 / 1× PBS | 100 µL Triton + 10 mL 10× PBS; suyla tamamla | JoVE beyin immünboyaması ve lipid boyaması |
+| İsteğe bağlı bloklama | 3.00 g BSA + 100 µL Triton + 10 mL 10× PBS; suyla tamamla | %3 BSA/%0.1 Triton, 1× PBS |
+| Saklama | 1× PBS içinde %0.02 sodyum azid w/v | Boyanmış/işlenmiş jel, 4 °C |
+| Ara genişleme: 0.1× PBS | 10 mL 1× PBS + 90 mL su | Daha küçük ara genişleme |
+| Ara genişleme: 0.02× PBS | 2 mL 1× PBS + 98 mL su | 1:50 seyreltilmiş PBS |
+| Tam genişleme | ddH₂O | En yüksek genişleme için |
+
+Azid kullanılacaksa örneğin sonraki işlemleriyle uyumunu kontrol edin; bu bir jel saklama seçeneğidir. Kullanıma uygun hazır stoktan hazırlamak küçük miktar tartımını azaltır: örneğin %2 w/v stoktan 1 mL, 100 mL son çözeltide %0.02 verir. Antikorlar, saklama solüsyonuna değil seçilen boyama tamponuna seyreltilir. [Nature boyama/yıkama yöntemleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/), [CMU bloklama ve genişleme](https://magnify.mcs.cmu.edu/protocols/)
+
+### Fiksasyon ve kriyoproteksiyon gerekiyorsa
+
+Ana iş akışı sabitlenmiş kesitten başlar. Özgün makalenin beyin hazırlığında %4 PFA/1× PBS ile fiksasyon, 4 °C'de gece boyunca postfixasyon ve %30 sakkaroz w/v ile kriyoproteksiyon bulunur. Hazır %16 PFA stokundan 100 mL %4 PFA/1× PBS hazırlama hesabı: 25 mL stok + 10 mL 10× PBS + suyla 100 mL; PFA stokunun zaten tampon içerip içermediğini kontrol edin. %30 sakkaroz/1× PBS için 30 g sakkaroz ve 10 mL 10× PBS'yi suyla 100 mL'ye tamamlayın. Doku üretimi ve fiksasyon tercihi, ilgili laboratuvarın onaylı örnek hazırlama protokolünü izlemelidir. [Nature, mouse brain samples](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/)
+
+## 5. Beyin kesitini hazırlayın ve jele gömün
+
+1. Kesit kriyoprotektandaysa 1× PBS ile oda sıcaklığında **3 × en az 10 dakika** yıkayın. Kıvrım ve yırtıkları başlangıç kaydına ekleyin.
+2. Kesiti ıslak ince fırçayla kaplamasız lama düz yerleştirin. Kenardaki fazla PBS'yi alın; kesiti tamamen kurutmayın.
+3. İki yana, kesitten daha kalın lamel aralayıcıları yerleştirin; JoVE Şekil 2 örnek olarak No. 1.0 verir. Önemli ölçüt, dokunun sıkıştırılmamasıdır.
+4. Bölüm 2B'deki taze soğuk jel karışımıyla kesiti örtün. JoVE yaklaşık 200 µL monomer/kesit hesabı verir; lam başına 800 µL sınırını aşmayın. Gerçek gereksinim odacığın geometrisine bağlıdır.
+5. **4 °C'de 30 dakika, üst lam henüz kapatılmadan havaya açık** infiltrasyon yapın. Erken jelleşme görülürse bunu normal kabul etmeyin; karışım sıcaklığı, 4HT, APS ve TEMED'i kontrol edin.
+6. Hava kabarcığı bırakmadan üst lamı yerleştirin. Jelasyonu aşağıdaki standart veya hızlı programla yürütün. Islak kâğıt içeren nemli kap kullanın; kap içindeki su jel karışımına karışmamalıdır.
+
+### 5A. Standart program
+
+Üst lamı infiltrasyon bittikten sonra kapatın ve odacığı nemli ortamda **37 °C’de gece boyunca** tutun.
+
+### 5B. Hızlı program: 37 °C’de 2 saat → 60 °C’de 1 saat
+
+JoVE §4.5, standart ve hızlı programı **kendi jelasyon reçetesi için iki alternatif olarak verir ve benzer sonuçlar bildirdiğini belirtir**. Hızlı seçenek yalnız CMU web sayfasında bulunan bir öneri değildir. Kaynakta hızlı program için ayrıca APS/TEMED artırımı veya 4HT çıkarılması istenmez. [JoVE PDF s.3, §4.5](https://doi.org/10.3791/65338)
+
+| Sıra | İşlem | Süre |
+| --- | --- | --- |
+| 1 | 4 °C, havaya açık infiltrasyon | 30 dakika |
+| 2 | Üst lamı kapatın; nemli ortamda 37 °C | 2 saat |
+| 3 | Kapalı odacığı nemli ortamda 60 °C’ye aktarın | 1 saat |
+| 4 | Soğutun, üst lamı ayırın ve boş jeli kesin | Homojenizasyona hazırlık |
+
+İnfiltrasyon ve inkübasyonlar toplam **3 saat 30 dakika** sürer; hazırlama, sıcaklık geçişleri ve soğutma buna eklenir. 60 °C basamağı jelasyonun parçasıdır; 80 °C homojenizasyonunun yerine geçmez. CMU 37–45 °C aralığı verirken burada JoVE’nin kesin **37 °C** koşulu izlenmiştir.
+
+JoVE’nin benzer sonuç bildirimi, kaynak protokolüne aittir. Buradaki Tablo 1 hedeflerinden hesaplanan tartım uyarlaması ve Tris sürümü belirsizliği için ayrıca laboratuvar doğrulaması gerekir. İlk uygulamada jel bütünlüğünü, yerel genişlemeyi ve hedef boyamasını kontrol edin; kaynakta bildirilen sonuçları her hedef için garanti saymayın.
+
+## 6. Homojenizasyon ve SDS uzaklaştırma
+
+1. Jelasyon bittikten sonra üst camı dikkatle ayırın. Doku çevresindeki boş jeli azaltın; yönü tanımak için bir köşeyi asimetrik kesin.
+2. Jeli alttan destekleyerek ısıya uygun tüpe aktarın. Örneği tamamen örten, **önceden 80 °C’ye ısıtılmış Bölüm 3 tamponunu** ekleyin; kullanılan Tris sürümünü kaydedin. Tüpün güvenli dolum sınırını aşmayın.
+3. **80 °C’de çalkalamayla 8 saat** homojenize edin. Bu, JoVE’nin PFA fare beyni koşuludur; daha kalın veya farklı sabitlenmiş kesitler süre optimizasyonu gerektirebilir.
+4. Soğutun; jeli geniş bir kaba aktarın. Homojenizasyon tamponunu örneği çekmeden uzaklaştırın.
+5. JoVE yıkama dizisini uygulayın; %1 C12E10 çalışma çözeltisiyle: **oda sıcaklığında 3 × 10 dakika → 60 °C'de 60 dakika → oda sıcaklığında 3 × 10 dakika**. Her değişimde taze çözelti kullanın.
+6. Son olarak 1× PBS ile **3 × en az 10 dakika** yıkayın. Boyamaya geçin veya uygun saklama tamponunda 4 °C'ye alın.
+
+Jel homojenize edilmeden suya atılırsa doku direnç gösterirken çevresindeki jel genişleyip çatlak oluşturabilir. Tamponun berrak görünmesi SDS'nin tamamen uzaklaştığını kanıtlamaz. Yetersiz SDS yıkaması antikor boyamasını bozabilir. Bu nedenle görünüş iyi diye yıkama dizisini atlamayın. [JoVE §5](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy), [CMU SSS](https://magnify.mcs.cmu.edu/faq/)
+
+## 7. Boyama dalını seçin
+
+### A. JoVE’ye göre beyin immünboyaması
+
+1. Saklamadan gelen jeli 1× PBS ile oda sıcaklığında **3 × 10 dakika** yıkayın. Bölüm 6.6'dan doğrudan geliyorsanız tamamlanmış bu yıkama dizisini tekrarlamayın.
+2. İsteğe bağlı olarak %3 BSA/%0.1 Triton/1× PBS ile **oda sıcaklığında en az 1 saat** veya **4 °C’de gece boyunca** bloklayın.
+3. Primer antikoru **%0.1 Triton X-100/1× PBS** içinde, jeli örtecek **0.5–2 mL** hacimde uygulayın; **37 °C’de gece boyunca** inkübe edin.
+4. Oda sıcaklığında 1× PBS ile **3 × en az 10 dakika** yıkayın.
+5. Uygun floresan sekonder antikoru aynı tamponda **37 °C’de 3 saat** uygulayın.
+6. Oda sıcaklığında 1× PBS ile **3 × en az 10 dakika** yıkayın.
+
+Bunlar JoVE §6.1 koşullarıdır. Nature yöntemlerindeki %1 Triton ve oda sıcaklığı koşullarından farklıdır. Antikor klonu, lotu, stok derişimi ve çalışma derişimini kaydedin; evrensel bir antikor seyreltmesi verilmez. Hesap örneği: 1 mg/mL stoktan 2 µL, 2 mL son hacimde 1 µg/mL eder; bu her antikor için öneri değildir. [JoVE PDF s.4, §6.1](https://doi.org/10.3791/65338)
+
+Isı işlemi doğal GFP/tdTomato floresansını söndürebilir; antikorla yeniden işaretleme ayrı değerlendirilir. [Nature, beyin immünboyaması](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/)
+
+### B. NHS-ester ile toplam protein boyaması
+
+1. Jeli **1–2 mL PEG 200** ile tamamen örtün. JoVE başlangıç boyutuna yakın küçülme tarif eder; bu basamak için belirli bir dakika değeri vermez.
+2. **1× PBS içinde 13.3–80 µg/mL** floresan NHS-ester ile **oda sıcaklığında 3 saat** boyayın; kaynak 1–2 mL hacim verir.
+3. Oda sıcaklığında 1× PBS ile **3 × en az 10 dakika** yıkayın.
+
+JoVE bu boyama için 1× PBS, 2× SSC veya 100 mM sodyum bikarbonatı örnek seçenekler olarak verir; burada 1× PBS seçilmiştir. Stok hesabı örneği: doğrulanmış 2 mg/mL stoktan 2 mL son hacimde 13.3–80 µg/mL elde etmek için **13.3–80 µL** stok kullanılır; stok çözücüsü/boya uyumluluğu korunur. Mutlak derişim, yalnız 1:25–1:150 oranı vermekten daha açık bir tarif sağlar. [JoVE PDF s.4, §6.2](https://doi.org/10.3791/65338)
+
+NHS-ester toplam protein dağılımını gösterir; tek başına belirli bir protein, hücre tipi veya sinaps kimliği sağlamaz.
+
+### C. Lipid boyaması
+
+Önce oda sıcaklığında **3 × en az 10 dakika PBS** yıkaması yapın. **DiO, DiI veya DiD’yi 1:200 oranında, 2 mL %0.1 Triton X-100/1× PBS içinde** uygulayın; **oda sıcaklığında 72–96 saat** boyayın. Sonrasında en az üç PBS yıkaması yapın. Örneğin 10 µL boya stoku ve 1,990 µL tampon, 2 mL son hacimde 1:200 verir. PBS bileşeni JoVE’de açıkça belirtilmiştir. [JoVE PDF s.5, §6.3](https://doi.org/10.3791/65338)
+
+Lipofilik boyayla tamamen genişletilmiş örneği mümkün olduğunca kısa sürede görüntüleyin; suda bekleme boya ayrışmasına ve sinyal kaybına yol açabilir.
+
+## 8. Genişletme, görüntüleme ve ölçüm
+
+Boyama bitince örneği rahatça büyüyebileceği geniş kaba alın. ddH₂O ile en az üç değişim yapın; her değişim en az 10 dakika sürsün. Son değişimler arasında boyut hâlâ artıyorsa dengeye ulaşmamıştır. Geniş jeli fırçayla çekiştirmek yerine alttan plastik bir yüzeyle destekleyin.
+
+PBS'de kısmi genişleme, su içinde daha yüksek genişleme beklenir. Yaklaşık 3–4.5× PBS ve 8–11× su değerleri kaynaklarda verilir; **ölçek çubuğunu bu tahminlerle oluşturmayın**. Görüntülenen örneğin gerçek genişleme faktörünü ölçün. [JoVE, full tissue expansion](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy)
+
+Hareketi azaltmak için fazla çevre sıvısını alın; jeli kurutmayın. %0.1 poli-L-lizin kaplı cam seçeneğinde jel temas eder etmez tutunabilir: düz yerleştirin ve cama bağlıyken PBS ile küçültmeyin. Görüntüleme sonrasında uygun şekilde ayrılan örneği 1× PBS’de **en az 3 × 10 dakika** yıkayarak küçültün; saklama tamponunda 4 °C’de tutun. [JoVE, görüntüleme ve saklama notları](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy)
+
+**Doğrusal genişleme faktörü:** aynı iki anatomik işaret arasındaki genişleme sonrası uzaklığı, önceki uzaklığa bölün. Birden fazla bölge ve yönde ölçün. Biyolojik uzaklık = görüntüdeki uzaklık / ölçülen genişleme faktörü. Alan oranından hesap yapılacaksa karekök, hacim oranından yapılacaksa küpkök gerekir. [Nature, measurements of EF](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/)
+
+Örnek hesap: önce 20 µm, sonra 190 µm olan mesafe için EF = 9.5. Aynı görüntüde ölçülen 950 nm, biyolojik ölçekte 100 nm'ye karşılık gelir. İdeal 10× doğrusal genişleme 1,000× hacim artışı demektir; görüntü sinyali yorumlanırken bu seyrelme hesaba katılmalıdır. Bunlar geometrik hesaplamalardır, deneysel retansiyon ölçümü değildir.
+
+Etkin çözünürlük için optik çözünürlüğün EF'ye bölünmesi ilk yaklaşımdır. Örneğin 280 nm / 11 ≈ 25 nm. Bu hesap tek başına izotropiyi, antikor bağlanma doğruluğunu veya her yapının gerçekten çözülebildiğini kanıtlamaz. SOFI ile raporlanan yaklaşık 15 nm sonucu, ayrıca görüntü dizisi ve hesaplamalı işleme gerektirir; standart tek konfokal kareye atfedilmemelidir. [Klimas ve ark.](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/)
+
+## 9. Sorun giderme ve deney kaydı
+
+| Gözlem | Önce kontrol edilecekler |
+| --- | --- |
+| Karışım örneğe ulaşmadan jelleşiyor | Soğuk zincir; 4HT; APS'nin en son eklenmesi; TEMED stok birimi |
+| Jel oluşmuyor veya çok zayıf | Taze APS; sodyum akrilat lotu; BIS hesabı; üst cam ve hava kabarcıkları |
+| Jel çatlıyor | Homojenizasyon öncesi suya maruz kalma; yetersiz homojenizasyon; kuruma veya zorlayarak taşıma |
+| Kıvrım, merkez-kenar farkı | Başlangıçtaki doku kıvrımı; kalınlık; infiltrasyon ve homojenizasyon yeterliliği |
+| Antikor sinyali yok | SDS yıkamaları; antikor klonu/epitop uyumu; uygun pozitif kontrol |
+| Yüksek arka plan | Sekonder kontrolü; antikor titrasyonu; yıkama; örnek otofloresansı |
+| Suda lipid sinyali azalıyor | Genişleme ile görüntüleme arasındaki süre |
+| Görüntü kayıyor | Jel dengesi; çevre sıvısı; taşıma/kaplama; görüntüleme sırasında buharlaşma |
+
+Bu tablo kaynaklardaki kritik adımlardan türetilmiş bir kontrol sırasıdır; her belirti tek bir nedene bağlanamaz. [CMU SSS](https://magnify.mcs.cmu.edu/faq/), [JoVE uygulama notları](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy)
+
+İlk deneme için küçük bir pilot seri planlayın: dokusuz blank jel; bilinen pozitif örnek; primer antikorsuz sekonder kontrolü; aynı bölgenin önce/sonra görüntüsü. Bunlar bu yazının önerdiği deney kontrolleridir. Evrensel bir kabul eşiği uydurmak yerine proje için sinyal/arka plan, çatlak, yerel deformasyon ve EF değişkenliği ölçütlerini önceden tanımlayın.
+
+Deney kaydına şu bilgileri ekleyin: örnek ve fiksasyon; monomer/aktivatör sürümü; lotlar ve stok birimleri; Tris sürümü ve SDS yüzdesi; sıcaklık/süreler; yıkama sayıları; antikor/boya stok ve çalışma derişimleri; genişleme ortamı; birden fazla bölgeden EF; objektif NA'sı, piksel boyutu, z-adımı ve ölçek düzeltmesi. “Magnify uygulandı” ifadesi tek başına deneyin yeniden yapılabilmesi için yeterli değildir.
+
+## Kaynak denetimi ve açık kalan noktalar
+
+Bu sürüm, 11 sayfalık JoVE PDF’si ve **Tablo 1–3** karşılaştırılarak hazırlanmıştır. PDF’nin metni bütünüyle, kritik reçete sayfaları ayrıca görsel olarak incelenmiştir. Kaynaklarda bulunan tutarsızlıklar aşağıda korunmuştur.
+
+| Konu | Doğrulanan bulgu | Bu yazıda uygulama |
+| --- | --- | --- |
+| Hızlı jelasyon | JoVE §4.5: 37 °C, 2 saat + 60 °C, 1 saat; gece programıyla benzer sonuç bildirimi | JoVE alternatifi olarak verildi |
+| Aktivasyon stokları | JoVE §1.1.2: w/w; §4.2.1: 200 µL monomere toplam 7.7 µL ekleme | Hacimler ve stok birimleri birlikte korundu |
+| Monomer | Tablo 1’in hacim sütunu aritmetik olarak 10.098 mL; toplam satırı 10 mL | Hedef derişimlerden tartım ve son hacme tamamlama uyarlaması açıkça etiketlendi |
+| Tris | PDF metni 500 mM; Tablo 2 yaklaşık 100 mM | PDF-metin sürümü seçildi; yazarların amaçladığı değer çözülmüş sayılmadı |
+| İmmünboyama | JoVE primer/sekonder 37 °C, örnek tampon %0.1 Triton/1× PBS | Ana boyama koşulu güncellendi |
+| NHS-ester | JoVE 13.3–80 µg/mL verir | Mutlak derişim ve stok hesabı eklendi |
+
+**Monomer tablosu hakkında:** farklı çözeltilerin gerçek karışım hacmi mutlaka aritmetik toplamına eşit olmayabilir. Burada saptanan, tablonun hacim sütunu toplamı ile toplam satırı arasındaki uyumsuzluktur; kaynak bunu açıklayan bir son-hacim talimatı vermiyor. Bu nedenle hesapla düzenlenen tartım reçetesi, kaynak tablosunun birebir uygulanışı olarak sunulmaz.
+
+Tablo 3’te PFA fare beyni için metakrolein nominal %0.1, 80 °C/8 saat ve EF **11.18 ± 1.87 (N=3)** bildirilir. Dipnotta hata s.e.m., N teknik tekrar olarak tanımlanır; ölçüm striatumdaki çekirdek boyutlarına dayanır. Bu bir hedef veya her kesit için garanti değildir. [JoVE Tablo 3](https://www.jove.com/files/ftp_upload/65338/Table3.xlsx)
+
+**Açık kalan esas konu Tris’in 100/500 mM farkıdır.** JoVE PDF’si ve ekleri artık erişilmiş olsa da hangi değerin düzeltilmiş yazar tercihi olduğu belirlenememiştir. Kaynak-sürümü kaydı, monomer uyarlamasının pilot kontrolü ve hedef antikorun doğrulanması gerekir. Bu kaynak denetimi, laboratuvarda deneysel validasyon yapıldığı anlamına gelmez.
+
+### Kaynaklar
+
+- Klimas A., Gallagher B. R. ve ark. **Magnify is a universal molecular anchoring strategy for expansion microscopy.** Nature Biotechnology 41, 858–869 (2023); çevrimiçi 2 Ocak 2023. [Tam metin ve yöntemler](https://pmc.ncbi.nlm.nih.gov/articles/PMC10264239/), [DOI](https://doi.org/10.1038/s41587-022-01546-1). Açık erişimli makale CC BY 4.0 lisanslıdır; bu yazı Türkçe yeniden düzenleme ve hesaplanmış hacim uyarlamaları içerir. [Lisans](https://creativecommons.org/licenses/by/4.0/)
+- Gallagher B. R., Klimas A., Cheng Z., Zhao Y. **Universal Molecular Retention with 11-Fold Expansion Microscopy.** Journal of Visualized Experiments 200, e65338, 6 Ekim 2023. [Uygulama protokolü](https://www.jove.com/t/65338/universal-molecular-retention-with-11-fold-expansion-microscopy), [PubMed kaydı](https://pubmed.ncbi.nlm.nih.gov/37870360/).
+- Gallagher ve ark. **JoVE ek tabloları.** [Tablo 1: monomer](https://www.jove.com/files/ftp_upload/65338/Table1.xlsx), [Tablo 2: homojenizasyon](https://www.jove.com/files/ftp_upload/65338/Table2.xlsx), [Tablo 3: örnek koşulları](https://www.jove.com/files/ftp_upload/65338/Table3.xlsx). PDF s.9 bağlantılarından erişildi.
+- Carnegie Mellon University, Magnify geliştirici ekibi. **Protocols.** Güncelleme tarihi belirtilmiyor; erişim 8 Eylül 2026. [Reçeteler ve doku tablosu](https://magnify.mcs.cmu.edu/protocols/).
+- Carnegie Mellon University, Magnify geliştirici ekibi. **FAQ.** Güncelleme tarihi belirtilmiyor; erişim 8 Eylül 2026. [Sorun giderme](https://magnify.mcs.cmu.edu/faq/).
+- Sigma-Aldrich. **Methacrolein, ürün 133035, Safety Data Sheet.** İncelenen sürüm 7.2, revizyon 4 Kasım 2025. [Ürün güvenlik bilgi formu](https://www.sigmaaldrich.com/US/en/sds/aldrich/133035).

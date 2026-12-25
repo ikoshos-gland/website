@@ -327,7 +327,8 @@ export async function createUniverse(canvas: HTMLCanvasElement, opts: UniverseOp
 
   // --- framing ----------------------------------------------------------
   let width = 0, height = 0, dist = 6, lift = 0, quality = Math.min(window.devicePixelRatio || 1, opts.lite ? 1.75 : 1.5);
-  const minQuality = Math.min(quality, 0.8);
+  const minQuality = Math.min(quality, 0.8), topQuality = quality;
+  let climbs = 0;
   const resize = () => {
     width = canvas.clientWidth || 1; height = canvas.clientHeight || 1;
     renderer.setPixelRatio(quality); renderer.setSize(width, height, false);
@@ -437,8 +438,12 @@ export async function createUniverse(canvas: HTMLCanvasElement, opts: UniverseOp
     if (raw < 0.25 && ++frames > 30) {
       slow = slow * 0.95 + raw * 0.05;
       if (slow > 0.0215 && frames > 90) {
-        if (quality > minQuality) { quality = Math.max(minQuality, quality - 0.25); resize(); }
+        if (quality > minQuality) { quality = Math.max(minQuality, quality - 0.25); resize(); render(0); }
         else heroGeos.forEach((g) => g.setDrawRange(0, Math.max(9000, Math.round(g.drawRange.count * 0.75))));
+        frames = 0; slow = 0.016;
+      } else if (slow < 0.0175 && frames > 240 && quality < topQuality && climbs < 3) {
+        // The slow moment has passed: sharpen again, a few times at most.
+        quality = Math.min(topQuality, quality + 0.25); climbs++; resize(); render(0);
         frames = 0; slow = 0.016;
       }
     } else if (frames <= 30) slow = 0.016;

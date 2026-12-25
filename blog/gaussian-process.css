@@ -1,0 +1,54 @@
+/* Figures of the Gaussian process lesson (blog/GaussianProcess.tsx). */
+.blg-gp-cv{display:block;width:100%}
+.blg-gp-cv.h280{height:280px}
+.blg-gp-cv.h300{height:300px}
+.blg-gp-cv.h320{height:320px}
+.blg-gp-cv.h360{height:360px}
+.blg-gp-cv.h380{height:380px}
+.blg-gp-cv.h400{height:400px}
+.blg-gp-cv.sq{aspect-ratio:1/1;flex:1 1 250px;min-width:0;max-width:360px}
+.blg-gp-cv.click{cursor:crosshair}
+.blg-gp-duo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.blg-gp-split{display:flex;flex-wrap:wrap;gap:6px}
+.blg-gp-split .narrow{flex:1 1 190px;min-width:0}
+.blg-gp-split .wide{flex:2.1 1 300px;min-width:0}
+
+.blg-gp-controls{flex-direction:column;align-items:stretch;gap:10px}
+.blg-gp-row{display:flex;align-items:center;gap:12px;width:100%;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted)}
+.blg-gp-row>span{flex:0 0 168px}
+.blg-gp-row input[type=range]{flex:1;min-width:0}
+.blg-gp-row b{flex:0 0 70px;text-align:right;color:var(--ink-bright);font-weight:400}
+.blg-gp-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.blg-gp-info{margin-left:auto;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--muted);text-align:right;max-width:340px}
+.blg-gp-box{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--hair);border-radius:12px;background:var(--surface2)}
+
+.blg-gp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.blg-gp-stats.four{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 12px}
+.blg-gp-stat{padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface2)}
+.blg-gp-stat span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;line-height:1.4;color:var(--muted)}
+.blg-gp-stat b{display:block;margin-top:3px;font-family:var(--head);font-size:19px;font-weight:500;color:var(--ink-bright)}
+
+.blg-gp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
+.blg-gp-legend span{display:inline-flex;align-items:center;gap:6px}
+.blg-gp-legend i{display:inline-block;flex:none}
+.blg-gp-legend .dot{width:8px;height:8px;border-radius:50%}
+.blg-gp-legend .ring{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink-bright)}
+.blg-gp-legend .sw{width:12px;height:9px;border-radius:2px;opacity:.3}
+.blg-gp-legend .ln{width:16px;height:0;border-top:2px solid}
+.blg-gp-legend .ln.dashed{border-top-style:dashed}
+
+.blg-gp-ask{margin:34px 0;padding:18px 20px 20px;border:1px solid rgba(214,255,79,.22);border-radius:12px;background:rgba(214,255,79,.03)}
+.blg-gp-ask .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--lime)}
+.blog-root .blg-gp-ask .q{margin:8px 0 14px;color:var(--ink-bright);font-size:17px;line-height:1.65}
+.blg-gp-ask .a{margin-top:14px;padding-top:2px;border-top:1px solid var(--hair);font-size:16.5px}
+.blog-root .blg-gp-ask .a p{margin:14px 0 0}
+
+@media(max-width:560px){
+  .blg-gp-row{flex-wrap:wrap;gap:6px 12px}
+  .blg-gp-row>span{flex:1 1 auto}
+  .blg-gp-row b{flex:0 0 auto}
+  .blg-gp-row input[type=range]{order:3;flex:1 1 100%}
+  .blg-gp-stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .blg-gp-cv.h380,.blg-gp-cv.h400{height:320px}
+  .blg-gp-info{margin-left:0;text-align:left}
+}

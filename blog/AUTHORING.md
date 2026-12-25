@@ -405,6 +405,19 @@ Tek yapman gereken etiketi yazmak. Örnek: `<SlurmFlow />`
 | `<ClaheHistogram />` | CLAHE histogram eşitleme |
 | `<SofimaMontage />` | SOFIMA ile montaj/dikişleme |
 
+**Gaussian process dersi (`blog/GaussianProcess.tsx`, hepsi canvas, örnek: yarının sıcaklığı 20 ± 3 °C):**
+
+| Etiket | Ne gösterir |
+|---|---|
+| `<GPBell />` | Tek Gaussian: μ ve σ sürgüleri, eğriden eksene düşen örnekler |
+| `<GPPair />` | İki değişken: ρ sürgüsüyle şekil değiştiren nokta bulutu, 1σ/2σ elipsleri |
+| `<GPSlice />` | Koşullandırma: ölçüm çizgisi bulutu dilimler, yanda önceki/sonraki inanç eğrisi |
+| `<GPLines />` | Aynı örnek solda nokta, sağda saat eksenine karşı çizgi |
+| `<GPMany />` | 2'den 61 noktaya: mesafe kuralı ve ρ kartları, örnek eğriye dönüşür |
+| `<GPKernel />` | RBF kernel ve ℓ sürgüsü, sürekli kıpırdayan üç örnek |
+| `<GPRegression />` | GP regresyonu: ölçüm ekle/sil, ortalama, ± 2σ bandı, olası seyirler |
+| `<Predict q="soru">cevap</Predict>` | "Önce tahmin et" kutusu: soru görünür, cevap butonla açılır (cevap markdown olabilir) |
+
 Kullanımı hepsinde aynı, kendi kendine kapanan bir etiket:
 
 ```mdx

@@ -16,7 +16,6 @@ export const de: ContentShape = {
   },
   loader: {
     loading: 'Wird geladen…',
-    brainAlt: 'Gehirn wird geladen',
   },
   myStory: {
     heading: 'Meine Geschichte',

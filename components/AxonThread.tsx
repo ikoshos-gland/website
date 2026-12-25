@@ -18,7 +18,7 @@ interface Branch {
   tips: Float32Array;   // x, y, distance, radius of the synaptic boutons
   litAt: number;        // when the signal jumped into it
   reach: number;        // greatest distance in it
-  calm?: HTMLCanvasElement; dark?: HTMLCanvasElement; // drawn once, stamped while nothing moves in it
+  calm?: HTMLCanvasElement; dark?: HTMLCanvasElement; part?: HTMLCanvasElement; key?: number; // drawn once, stamped while nothing moves in it
 }
 // Empty space beside the text that branches may fill: [data-axon-room="next"]
 // marks the text above it, the element with that id is what comes below.
@@ -241,7 +241,7 @@ const AxonThread: React.FC = () => {
     };
 
     // A branch at rest is stamped as one picture; only what glows is drawn grain by grain.
-    const stamp = (b: Branch, look: 'calm' | 'dark', paint: (c: CanvasRenderingContext2D) => void) => {
+    const stamp = (b: Branch, look: 'calm' | 'dark' | 'part', paint: (c: CanvasRenderingContext2D) => void) => {
       let left = Infinity, right = -Infinity;
       for (let i = 0; i < b.grains.length; i += 4) { left = Math.min(left, b.grains[i]); right = Math.max(right, b.grains[i]); }
       left = Math.floor(left - 14);
@@ -333,13 +333,16 @@ const AxonThread: React.FC = () => {
           ctx.beginPath(); ctx.arc(t.tips[i], t.tips[i + 1], z, 0, 6.2832); ctx.fill();
         }
         };
-        if (edge > -60) { whole(ctx, heat); continue; }
-        stamp(t, 'calm', (p) => whole(p, () => 0));
+        if (edge > -60) {
+          const key = Math.round(edge / 3);
+          if (t.key !== key) { t.key = key; t.part = undefined; }
+          stamp(t, 'part', (p) => whole(p, () => 0));
+        } else stamp(t, 'calm', (p) => whole(p, () => 0));
         if (!t.beads.length) continue;
         ctx.fillStyle = '#fff3dd';
         for (let i = 0; i < t.grains.length; i += 4) {
           const hot = heat(t.grains[i + 2]);
-          if (hot < 0.08) continue;
+          if (hot < 0.08 || t.grains[i + 2] < edge) continue;
           const z = t.grains[i + 3] * (1 + hot * 0.5);
           ctx.globalAlpha = hot; ctx.fillRect(t.grains[i], t.grains[i + 1], z, z);
         }
@@ -374,6 +377,11 @@ const AxonThread: React.FC = () => {
       const soma = path.soma;
       const born = still ? 1 : Math.min(1, Math.max(0, (h * 1.04 - (soma.y - top)) / (h * 0.36)));
 
+      // Nothing of the picture is on screen yet: the canvas still hangs below the window.
+      if (!still && soma.high - 400 > top + (window.innerHeight - canvas.getBoundingClientRect().top)) {
+        if (visible && !document.hidden) raf = requestAnimationFrame(draw);
+        return;
+      }
       ctx.clearRect(0, 0, w, h);
       ctx.save();
       ctx.translate(0, -top);

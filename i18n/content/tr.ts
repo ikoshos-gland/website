@@ -16,7 +16,6 @@ export const tr: ContentShape = {
   },
   loader: {
     loading: 'Yükleniyor...',
-    brainAlt: 'Beyin Yükleniyor',
   },
   myStory: {
     heading: 'Hikâyem',

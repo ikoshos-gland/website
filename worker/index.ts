@@ -53,7 +53,9 @@ const RERANK_MODEL = '@cf/baai/bge-reranker-base';
 // gpt-oss-120b on Cerebras was fastest but kept inventing a birthplace.
 // `:nitro` routes to the highest-throughput provider. Free models come last.
 const PAID_MODEL = 'z-ai/glm-5.3-flash';
+// DeepSeek's top model; the `~...-latest` alias follows the newest Pro release.
 const ANSWER_MODELS = [
+  '~deepseek/deepseek-pro-latest',
   PAID_MODEL,
   'deepseek/deepseek-v4.1-flash:nitro',
   'google/gemini-3.8-flash',

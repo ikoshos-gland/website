@@ -17,26 +17,31 @@ const HomeBlog = lazy(() => import('./components/HomeBlog'));
 // Lazy: pulls the react-markdown / remark-gfm stack out of the entry chunk
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
 
+// Coming back from the blog does not play the opening again.
+let seenOnce = false;
+
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!seenOnce);
+  const [loaderGone, setLoaderGone] = useState(seenOnce);
   const [isChatOpen, setIsChatOpen] = useState(false);
   // Defer mounting the chat (and its markdown chunk) until the user first opens it
   const [chatMounted, setChatMounted] = useState(false);
 
   useEffect(() => {
+    if (seenOnce) return;
     let cancelled = false;
     const after = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+    const scene = new Promise<void>(r => window.addEventListener('hero-ready', () => r(), { once: true }));
 
-    // Reveal as soon as fonts are ready, but never block on the font CDN for
-    // more than 800ms (display=swap already prevents invisible text). Keep a
-    // small 400ms floor so the loader doesn't flash — NOT a 500ms floor stacked
-    // on top of fonts + an image. The below-the-fold MyStory image is lazy-loaded
-    // by its own component, so it no longer gates the reveal here.
+    // The neuron gets a moment to grow; then the page opens as soon as the fonts
+    // and the hero scene are there, and after 2.6 s in any case.
     Promise.all([
-      Promise.race([document.fonts.ready, after(800)]),
-      after(400),
+      after(1100),
+      Promise.race([Promise.all([document.fonts.ready, scene]), after(2600)]),
     ]).then(() => {
-      if (!cancelled) setIsLoading(false);
+      if (cancelled) return;
+      seenOnce = true;
+      setIsLoading(false);
     });
 
     return () => { cancelled = true; };
@@ -45,7 +50,7 @@ function App() {
   return (
     <>
       {/* Loader overlay */}
-      {isLoading && <Loader />}
+      {!loaderGone && <Loader open={!isLoading} onGone={() => setLoaderGone(true)} />}
 
       {/* Main content - mounted immediately but hidden until loading done */}
       <div

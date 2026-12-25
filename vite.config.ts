@@ -11,6 +11,28 @@ import rehypeCitation from 'rehype-citation';
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
+// Frontmatter of a post, read at build time for blog/posts.ts.
+function parseFrontmatter(raw: string): Record<string, any> {
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const data: Record<string, any> = {};
+  if (!m) return data;
+  for (const line of m[1].split(/\r?\n/)) {
+    const i = line.indexOf(':');
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim();
+    let val: any = line.slice(i + 1).trim();
+    if (val.startsWith('[') && val.endsWith(']')) {
+      val = val.slice(1, -1).split(',').map((s: string) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+    } else {
+      val = val.replace(/^["']|["']$/g, '');
+      if (val === 'true') val = true;
+      else if (val === 'false') val = false;
+    }
+    data[key] = val;
+  }
+  return data;
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
 
@@ -51,13 +73,25 @@ export default defineConfig(({ mode }) => {
     providerImportSource: '@mdx-js/react',
   });
   const mdxBase: any = typeof mdxPlugin.transform === 'function' ? mdxPlugin.transform : mdxPlugin.transform.handler;
-  // Let Vite handle ?raw (and other query) imports of .mdx — the frontmatter
-  // index reads the raw file text, so MDX must not compile those requests.
+  // `post.mdx?meta` is the frontmatter alone. In production a draft gives away
+  // nothing but the fact that it is one, and the text of drafts and withheld
+  // (comingSoon) posts is not compiled, since everything built is public.
   const mdxGuarded: any = {
     ...mdxPlugin,
     enforce: 'pre',
+    load(id: string) {
+      if (!id.endsWith('.mdx?meta')) return null;
+      const file = id.slice(0, -5);
+      (this as any).addWatchFile(file);
+      const fm = parseFrontmatter(fs.readFileSync(file, 'utf8'));
+      return `export default ${JSON.stringify(mode === 'production' && fm.draft ? { draft: true } : fm)}`;
+    },
     transform(this: any, code: string, id: string) {
-      if (id.includes('?')) return null;
+      if (id.includes('?') || !id.endsWith('.mdx')) return null;
+      if (mode === 'production') {
+        const fm = parseFrontmatter(code);
+        if (fm.draft || fm.comingSoon) return { code: 'export default () => null;', map: null };
+      }
       return mdxBase.call(this, code, id);
     },
   };
@@ -123,6 +157,9 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Tiny helpers every chunk needs. Left alone, Rollup puts them into a
+            // three.js chunk, and then every page downloads three.js first.
+            if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'vendor-react';
             if (!id.includes('node_modules')) return;
             const norm = id.replace(/\\/g, '/');
             if (norm.includes('/node_modules/react-router') || norm.includes('/node_modules/@remix-run/')) {

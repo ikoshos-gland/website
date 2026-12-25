@@ -1,4 +1,4 @@
-// Copied from the AskExM site (site-chat/public/map.js, December 2026). Only changes: opt.awake() pauses the titles, m.kapat() shuts the map down, points stay in place while no gel has grown.
+// Copied from the AskExM site (site-chat/public/map.js, December 2026). Only changes: opt.awake() pauses the titles, m.kapat() shuts the map down, points stay in place while no gel has grown, m.kapat() also drops the window listeners.
 // The expanding map: WebGL2 without a library. Positions are CSS pixels; an animation only changes uT.
 // const m = await Harita(el,{graph:'graph.json',panel:()=>({x,y,w,h}),onHover,onPick}); null without WebGL2.
 // m.parla(ids) flash, m.genles({cited,read,found}) expand around an answer, m.vurgula(ids|null) highlight, m.sifirla() back to rest,
@@ -262,7 +262,7 @@ export async function Harita(kok,opt){
  const ad=document.createElement('div');ad.className='hr-l hr-a';kok.append(ad);
  const tur=makeTour(G),BOL=tur.topics;
  // Changing titles: tour.js picks a topic related to the last one; its papers glow with it, and the citations between the two carry the light over
- const ACIK=[];let tutan=null,dogum=null,zam=0,sus=0,ilgi=performance.now();for(const t of['pointermove','keydown','pointerdown'])addEventListener(t,()=>{ilgi=performance.now()},{passive:true});
+ const sonlu=new AbortController();const ACIK=[];let tutan=null,dogum=null,zam=0,sus=0,ilgi=performance.now();for(const t of['pointermove','keydown','pointerdown'])addEventListener(t,()=>{ilgi=performance.now()},{passive:true,signal:sonlu.signal});
  const kutu=b=>{const w=Math.min(N[b.j][2].length*8.4+24,ex*1.9);return{w,x:Math.min(Math.max(cx+b.x*YAYIK*ex,cx-ex+w/2+8),cx+ex-w/2-8),y:Math.min(Math.max(cy+b.y*YAYIK*ey,cy-ey+24),cy+ey-24)}};
  const yaz=(b,k,c)=>{const e=document.createElement(c?'button':'span');e.textContent=N[b.j][2];if(c){e.className=c;e.type='button';e.tabIndex=-1}e.style.cssText=`left:${k.x}px;top:${k.y}px;--r:rgb(${RENK[N[b.j][6]].map(v=>v*130+125|0)});--s:${A.tempo*3.2*tz()}s`;ad.append(e);return e};
  function yak(){zam=setTimeout(yak,A.tempo*1000*tz());adim()}
@@ -358,5 +358,5 @@ export async function Harita(kok,opt){
  kok.addEventListener('pointermove',e=>{const b=kok.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;if(!hareketsiz.matches&&e.pointerType=='mouse'){mx=-(x/W-.5)*2;my=-(y/H-.5)*2;iste()}if(e.target.closest?.('.yan,.kil')){ip.hidden=true;return}const i=bul(x,y);if(i<0||st[i*4+1]==3&&T>.5){ip.hidden=true;cv.style.cursor='';return}ip.textContent=N[i][2]+(N[i][4]?` (${N[i][4]})`:'');ip.hidden=false;ip.style.left=Math.min(x+14,W-270)+'px';ip.style.top=Math.min(y+14,H-80)+'px';cv.style.cursor='pointer'});
  kok.addEventListener('pointerleave',()=>{ip.hidden=true});cv.addEventListener('click',e=>{const b=kok.getBoundingClientRect(),i=bul(e.clientX-b.left,e.clientY-b.top);opt.onPick?.(i<0?null:bilgi(i))});
  const izle_=new ResizeObserver(()=>{if(Math.abs(kok.offsetWidth-W)+Math.abs(kok.offsetHeight-H)>1){boyut();adla()}});izle_.observe(kok);
- api.kapat=()=>{kapali=true;clearTimeout(zam);kilsil();izle_.disconnect();cancelAnimationFrame(ciz);kok.replaceChildren();gl.getExtension('WEBGL_lose_context')?.loseContext()};
+ api.kapat=()=>{kapali=true;sonlu.abort();clearTimeout(zam);kilsil();izle_.disconnect();cancelAnimationFrame(ciz);kok.replaceChildren();gl.getExtension('WEBGL_lose_context')?.loseContext()};
  boyut();yukle(bS,st);return api}

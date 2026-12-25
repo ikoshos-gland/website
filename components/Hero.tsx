@@ -62,6 +62,9 @@ const Hero: React.FC = () => {
     };
   }, []);
 
+  // The opening scene waits for this one.
+  useEffect(() => { if (state !== 'loading') window.dispatchEvent(new Event('hero-ready')); }, [state]);
+
   return (
     <section ref={sectionRef} className="hero" data-state={state}>
       <div className="hero-stage">
