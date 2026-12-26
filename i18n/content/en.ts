@@ -42,7 +42,7 @@ export const en = {
   caseStudies: {
     topPick: 'Top Pick',
     sectionLabel: 'ART',
-    heading: 'Some Of My Art',
+    heading: 'Some of my Photos',
     verticalText: 'CHECK MY INSTAGRAM FOR MORE',
     viewGallery: 'View Gallery',
     photos: [

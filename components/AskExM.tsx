@@ -39,6 +39,9 @@ const AskExM: React.FC = () => {
     };
     // The field grows year by year once the visitor can actually see it.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pulse = (kind: 'scan' | 'mark' | 'expand') => {
+      if (!still) window.dispatchEvent(new CustomEvent('askexm-pulse', { detail: { kind } }));
+    };
     const open = () => { if (map && seen && !opened) { opened = true; map.tarih(); play(); } };
 
     // Replays: scan, mark the papers found, open the cited ones into a graph.
@@ -55,11 +58,14 @@ const AskExM: React.FC = () => {
       for (let k = 0; !gone; k = (k + 1) % runs.length) {
         const now = runs[k];
         setMarked(false); setRun(now);
+        pulse('scan');
         await wait(1100);
         map.izle('found', now.found);
         setMarked(true);
+        pulse('mark');
         await wait(3200);
         map.genles({ cited: now.cited });
+        pulse('expand');
         await wait(300);
         host.querySelectorAll<HTMLElement>('.hr-e').forEach((e) => { e.tabIndex = -1; });
         await wait(9500);
@@ -82,7 +88,9 @@ const AskExM: React.FC = () => {
           onTopic: go,
           panel: () => {
             const w = host.offsetWidth, h = host.offsetHeight;
-            return w < 900 ? { x: 14, y: 14, w: w - 28, h: h - 28 } : { x: w * 0.44, y: h * 0.1, w: w * 0.51, h: h * 0.82 };
+            if (w < 900) return { x: 14, y: 14, w: w - 28, h: h - 28 };
+            const x = Math.max(w * 0.45, Math.min(w * 0.5, 440));
+            return { x, y: h * 0.08, w: Math.max(240, w - x - 28), h: h * 0.84 };
           },
         })))
         .then((m) => {
@@ -111,27 +119,29 @@ const AskExM: React.FC = () => {
 
   return (
     <section ref={sectionRef} id="askexm" className="askexm" aria-labelledby="askexm-title">
-      <div ref={mapRef} className="askexm-map" aria-hidden="true" />
-      <div className="askexm-copy">
-        <h2 id="askexm-title">AskExM</h2>
-        <p className="askexm-tagline">{askexm.tagline}</p>
-        <p>{askexm.body}</p>
-        <div className="askexm-scan" aria-hidden="true">
-          {run && (
-            <React.Fragment key={run.topic}>
-              <p>{askexm.scan} <mark>{run.topic}</mark></p>
-              {marked && <p>{askexm.marked.replace('{n}', String(run.found.length)).replace('{c}', String(run.cited.length))}</p>}
-            </React.Fragment>
-          )}
+      <div className="askexm-stage" data-axon-frame>
+        <div ref={mapRef} className="askexm-map" aria-hidden="true" />
+        <div className="askexm-copy">
+          <h2 id="askexm-title">AskExM</h2>
+          <p className="askexm-tagline">{askexm.tagline}</p>
+          <p>{askexm.body}</p>
+          <div className="askexm-scan" aria-hidden="true">
+            {run && (
+              <React.Fragment key={run.topic}>
+                <p>{askexm.scan} <mark>{run.topic}</mark></p>
+                {marked && <p>{askexm.marked.replace('{n}', String(run.found.length)).replace('{c}', String(run.cited.length))}</p>}
+              </React.Fragment>
+            )}
+          </div>
+          <div className="askexm-links">
+            <a className="askexm-open" href={SITE} target="_blank" rel="noopener noreferrer">
+              {askexm.open}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+            <Link className="askexm-blog" to="/blog">{askexm.blog}</Link>
+          </div>
+          <p className="askexm-note">{askexm.note}</p>
         </div>
-        <div className="askexm-links">
-          <a className="askexm-open" href={SITE} target="_blank" rel="noopener noreferrer">
-            {askexm.open}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-          <Link className="askexm-blog" to="/blog">{askexm.blog}</Link>
-        </div>
-        <p className="askexm-note">{askexm.note}</p>
       </div>
     </section>
   );
