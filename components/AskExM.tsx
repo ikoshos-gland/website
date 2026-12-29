@@ -125,6 +125,7 @@ const AskExM: React.FC = () => {
           <h2 id="askexm-title">AskExM</h2>
           <p className="askexm-tagline">{askexm.tagline}</p>
           <p>{askexm.body}</p>
+          <p className="askexm-news">{askexm.news}</p>
           <div className="askexm-scan" aria-hidden="true">
             {run && (
               <React.Fragment key={run.topic}>

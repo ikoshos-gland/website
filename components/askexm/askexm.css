@@ -82,6 +82,11 @@
     color: #f0c07c;
 }
 
+.askexm-copy .askexm-news {
+    color: #ece7dc;
+    font-weight: 600;
+}
+
 /* Two lines: the scan, then what it marked. The height is fixed, so the page never jumps. */
 .askexm-scan {
     height: 3.4rem;
