@@ -16,6 +16,24 @@ const MyStory: React.FC = () => {
   const { myStory } = useContent();
   const rowRef = useRef<HTMLUListElement>(null);
   const [lit, setLit] = useState(false);
+  const beliefRef = useRef<HTMLParagraphElement>(null);
+  const creditsRef = useRef<HTMLParagraphElement>(null);
+
+  // The credits end where the longest line of the sentence above them ends.
+  useEffect(() => {
+    const belief = beliefRef.current;
+    const credits = creditsRef.current;
+    if (!belief || !credits) return;
+    const fit = () => {
+      const range = document.createRange();
+      range.selectNodeContents(belief);
+      credits.style.maxWidth = `${Math.ceil(range.getBoundingClientRect().width)}px`;
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(belief);
+    document.fonts.ready.then(fit);
+    return () => ro.disconnect();
+  }, [myStory]);
 
   // The portraits come out of the dark once, when the row scrolls into view.
   useEffect(() => {
@@ -54,11 +72,11 @@ const MyStory: React.FC = () => {
       </ul>
 
       <div className="story-creed">
-        <p className="story-belief">{myStory.paras[1]}</p>
+        <p ref={beliefRef} className="story-belief">{myStory.paras[1]}</p>
         <p>{myStory.paras[2]}</p>
       </div>
 
-      <p className="story-credits">
+      <p ref={creditsRef} className="story-credits">
         {myStory.photoCredits}{' '}
         {HEROES.map((h, i) => (
           <React.Fragment key={h.key}>

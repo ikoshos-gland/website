@@ -115,8 +115,9 @@
 
 .story-credits {
     margin-top: clamp(2.5rem, 7vh, 5rem);
-    font-size: 0.75rem;
-    line-height: 1.6;
+    font-size: 0.625rem;
+    line-height: 1.7;
+    text-align: justify;
     color: #858893;
 }
 
